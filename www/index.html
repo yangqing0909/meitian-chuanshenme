@@ -1,0 +1,655 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>每天穿什么</title>
+<style>
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;padding:0}
+  body{font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:#fff;color:#111;min-height:100vh;-webkit-font-smoothing:antialiased}
+  input,textarea,select,button{font-family:inherit}
+  input:focus,textarea:focus,select:focus,button:focus{outline:none;box-shadow:none}
+  .hide{display:none!important}
+  .muted{color:#999;font-size:13px;line-height:1.7;font-weight:300}
+
+  /* ---------- 填名字页 ---------- */
+  #welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 36px calc(env(safe-area-inset-bottom) + 40px)}
+  #welcome .kicker{font-size:12px;letter-spacing:.35em;color:#bbb;text-transform:uppercase;margin-bottom:22px}
+  #welcome h1{margin:0 0 14px;font-size:38px;font-weight:200;letter-spacing:.04em;line-height:1.35}
+  #welcome p{margin:0 0 56px;color:#999;font-size:14px;font-weight:300;line-height:1.8}
+  #nameInput{width:100%;border:0;border-bottom:1px solid #ddd;border-radius:0;background:transparent;padding:10px 2px;font-size:22px;font-weight:300;color:#111}
+  #nameInput::placeholder{color:#ccc}
+  #nameInput:focus{border-bottom-color:#111}
+  #btnEnter{margin-top:44px;width:100%;background:#111;color:#fff;border:1px solid #111;padding:16px;font-size:15px;letter-spacing:.25em;cursor:pointer}
+  #btnEnter:active{background:#333}
+
+  /* ---------- 主框架 ---------- */
+  header{padding:calc(env(safe-area-inset-top) + 34px) 24px 0;max-width:560px;margin:0 auto}
+  header .date{font-size:12px;letter-spacing:.3em;color:#bbb;margin-bottom:10px}
+  header h1{margin:0;font-size:36px;font-weight:200;letter-spacing:.05em}
+  header .greet{margin:12px 0 0;color:#888;font-size:14px;font-weight:300}
+  header .greet button{background:none;border:0;color:#bbb;font-size:12px;padding:2px 0 2px 10px;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  main{padding:8px 24px calc(env(safe-area-inset-bottom) + 104px);max-width:560px;margin:0 auto}
+  section{padding-top:30px}
+  h2{margin:0 0 18px;font-size:13px;font-weight:400;letter-spacing:.3em;color:#111}
+  h2 .en{color:#ccc;letter-spacing:.2em;margin-left:8px;font-size:11px}
+  .block{border-top:1px solid #eee;padding:28px 0 4px;margin-top:28px}
+  .block:first-child{border-top:0;margin-top:0;padding-top:6px}
+
+  /* 天气 */
+  .weather .big{font-size:72px;font-weight:100;line-height:1;letter-spacing:-.02em}
+  .weather .big sup{font-size:28px;font-weight:200}
+  .weather .meta{margin-top:12px;color:#888;font-size:13px;font-weight:300;line-height:1.9}
+  .weather .place{font-size:14px;color:#111;letter-spacing:.1em}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .btn{background:#111;color:#fff;border:1px solid #111;padding:12px 22px;font-size:14px;letter-spacing:.12em;cursor:pointer;border-radius:0}
+  .btn:active{background:#333}
+  .btn.ghost{background:#fff;color:#111;border:1px solid #ddd}
+  .btn.ghost:active{border-color:#111}
+  .btn.small{padding:6px 12px;font-size:12px;letter-spacing:.08em}
+  .btn.block-btn{width:100%;padding:15px}
+  select,input[type=text]{width:100%;border:0;border-bottom:1px solid #ddd;border-radius:0;background:transparent;padding:10px 2px;font-size:15px;font-weight:300;color:#111;margin:2px 0 18px;appearance:none;-webkit-appearance:none}
+  select:focus,input[type=text]:focus{border-bottom-color:#111}
+  label{font-size:12px;letter-spacing:.2em;color:#aaa;display:block;margin-top:6px}
+  .chip{border:1px solid #e3e3e3;background:#fff;color:#888;padding:8px 16px;font-size:13px;cursor:pointer;border-radius:999px;font-weight:300}
+  .chip.on{background:#111;color:#fff;border-color:#111}
+
+  /* 搭配拼图：杂志排版 */
+  .collage{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+  .slot{position:relative}
+  .slot:first-child{grid-row:span 2}
+  .slot .pic{background:#f5f5f5;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .slot:first-child .pic{aspect-ratio:auto;height:100%;min-height:320px}
+  .slot .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .slot .pic .ph{color:#ccc;font-size:13px;letter-spacing:.3em;font-weight:300}
+  .slot .cap{border-top:1px solid #111;margin-top:10px;padding-top:8px;display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+  .slot .cat{font-size:11px;letter-spacing:.25em;color:#bbb;white-space:nowrap}
+  .slot .nm{font-size:13px;font-weight:300;text-align:right;word-break:break-all}
+  .slot .swap{position:absolute;right:0;top:0;background:rgba(255,255,255,.92);border:0;border-bottom:1px solid #111;color:#111;font-size:11px;letter-spacing:.15em;padding:7px 10px;cursor:pointer}
+  .why{color:#888;font-size:13px;font-weight:300;line-height:2;margin-top:22px}
+  .actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+  .actions .btn{flex:1;white-space:nowrap}
+
+  /* 衣橱 */
+  .grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px 14px}
+  .item .pic{background:#f5f5f5;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden}
+  .item .pic img{width:100%;height:100%;object-fit:cover;display:block}
+  .item .pic .ph{color:#ccc;font-size:12px;letter-spacing:.3em;font-weight:300}
+  .item .nm{font-size:13px;font-weight:300;margin-top:9px;word-break:break-all}
+  .item .tag{font-size:11px;color:#bbb;margin-top:3px;letter-spacing:.05em}
+  .item .dirty{color:#111}
+  .item .ops{margin-top:8px;display:flex;gap:12px}
+  .item .ops button{background:none;border:0;padding:0;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  .empty{padding:56px 0;text-align:center}
+  .empty .t{font-size:20px;font-weight:200;letter-spacing:.1em;margin-bottom:10px}
+  #photoPreview{max-width:100%;display:none;margin:14px 0;background:#f5f5f5}
+  input[type=file]{font-size:13px;color:#888;margin:10px 0 4px}
+
+  /* 列表 / 日记 */
+  .entry{border-bottom:1px solid #f0f0f0;padding:16px 0;font-size:14px;font-weight:300;line-height:1.8}
+  .entry .d{font-size:12px;letter-spacing:.2em;color:#bbb}
+  .entry .ops{float:right}
+  .entry .ops button{background:none;border:0;padding:0 0 0 14px;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+
+  /* 底栏：极简平面 */
+  nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
+  nav button{flex:1;background:none;border:0;color:#bbb;padding:10px 0 9px;font-size:11px;letter-spacing:.2em;cursor:pointer}
+  nav button.on{color:#111}
+  nav svg{display:block;margin:0 auto 4px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:#111;color:#fff;padding:11px 22px;font-size:13px;letter-spacing:.08em;display:none;z-index:20;max-width:88vw;text-align:center;font-weight:300}
+</style>
+</head>
+<body>
+
+<!-- 填名字页 -->
+<div id="welcome" class="hide">
+  <div class="kicker">Daily Outfit</div>
+  <h1>你好，<br>你叫什么名字？</h1>
+  <p>告诉我你的名字，以后每天陪你挑衣服。</p>
+  <input type="text" id="nameInput" placeholder="你的名字" maxlength="20" autocomplete="off">
+  <button id="btnEnter">确认，进入</button>
+</div>
+
+<!-- 主页 -->
+<div id="app" class="hide">
+<header>
+  <div class="date" id="dateLine"></div>
+  <h1>今天穿什么</h1>
+  <p class="greet"><span id="greetText"></span><button id="btnRename">改名字</button></p>
+</header>
+<main>
+  <!-- 今日推荐 -->
+  <section id="tab-today">
+    <div class="block">
+      <h2>天气<span class="en">WEATHER</span></h2>
+      <div class="weather" id="weatherBox"><p class="muted">还没定位。点下面按钮，用你的位置看天气。</p></div>
+      <div class="row" style="margin-top:20px">
+        <button class="btn ghost" id="btnLocate">定位看天气</button>
+      </div>
+      <label style="margin-top:22px">定位不了？手动选城市</label>
+      <select id="citySel"><option value="">选择城市</option></select>
+    </div>
+    <div class="block">
+      <h2>场合<span class="en">OCCASION</span></h2>
+      <div class="row" id="occRow"></div>
+    </div>
+    <div class="block">
+      <h2>今日搭配<span class="en">TODAY'S LOOK</span></h2>
+      <div class="collage" id="collage"></div>
+      <p class="why" id="whyBox"></p>
+      <div class="actions">
+        <button class="btn" id="btnRecommend">给我搭一套</button>
+        <button class="btn ghost" id="btnShuffle">换一套</button>
+      </div>
+      <div class="actions">
+        <button class="btn ghost block-btn" id="btnWear">就穿这套，记日记</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- 衣橱 -->
+  <section id="tab-wardrobe" class="hide">
+    <div class="block">
+      <h2>我的衣橱<span class="en" id="wardCount"></span></h2>
+      <div class="row" id="catFilter" style="margin-bottom:24px"></div>
+      <div class="grid" id="wardGrid"></div>
+      <div class="empty hide" id="wardEmpty">
+        <div class="t">衣橱还是空的</div>
+        <p class="muted">加进你的第一件衣服，<br>之后就能按天气和场合帮你搭配了。</p>
+      </div>
+    </div>
+    <div class="block">
+      <h2>加一件衣服<span class="en">ADD</span></h2>
+      <label>拍照 / 选照片（会自动转动画风）</label>
+      <input type="file" id="photoInput" accept="image/*">
+      <img id="photoPreview" alt="预览">
+      <div class="row hide" id="styleRow" style="margin-bottom:8px">
+        <button class="chip on" id="styleAnime">动画风</button>
+        <button class="chip" id="styleOrig">原图</button>
+      </div>
+      <label>名字</label><input type="text" id="fName" placeholder="比如：白色短袖T恤">
+      <label>类别</label>
+      <select id="fCat"><option>上衣</option><option>下装</option><option>外套</option><option>鞋</option><option>配饰</option></select>
+      <label>颜色</label><input type="text" id="fColor" placeholder="比如：白色">
+      <label>厚薄</label>
+      <select id="fWarmth"><option value="1">薄（夏天穿）</option><option value="2" selected>中等（春秋穿）</option><option value="3">厚（冬天穿）</option></select>
+      <label>适合场合（可多选，不选 = 都行）</label>
+      <div class="row" id="fOccRow" style="margin:12px 0 26px"></div>
+      <button class="btn block-btn" id="btnAdd">加入衣橱</button>
+      <p class="muted" style="margin-top:14px">不拍照也能加：填好名字等信息直接加入。</p>
+    </div>
+  </section>
+
+  <!-- 自定义搭配 -->
+  <section id="tab-custom" class="hide">
+    <div class="block">
+      <h2>自己搭一套<span class="en">YOUR LOOK</span></h2>
+      <p class="muted" style="margin:0 0 22px">从衣橱里为每个位置挑一件。</p>
+      <div class="collage" id="customCollage"></div>
+      <div id="customPickers" style="margin-top:26px"></div>
+      <div class="actions">
+        <button class="btn" id="btnSaveCustom">保存这套</button>
+        <button class="btn ghost" id="btnWearCustom">今天穿这套</button>
+      </div>
+    </div>
+    <div class="block">
+      <h2>保存的搭配<span class="en">SAVED</span></h2>
+      <div id="savedOutfits"></div>
+    </div>
+  </section>
+
+  <!-- 日记 -->
+  <section id="tab-diary" class="hide">
+    <div class="block">
+      <h2>穿搭日记<span class="en">DIARY</span></h2>
+      <div id="diaryList"></div>
+      <p class="muted" style="margin-top:20px">记了日记的衣服会自动标成「待洗」，推荐时不会再推；洗好了在衣橱里点「洗好了」。</p>
+    </div>
+  </section>
+</main>
+<nav>
+  <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>今日推荐</button>
+  <button data-tab="wardrobe"><svg viewBox="0 0 24 24"><path d="M9 4L4 7l2 3 2-1v11h8V9l2 1 2-3-5-3a3 3 0 0 1-6 0z"/></svg>衣橱</button>
+  <button data-tab="custom"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>自己搭</button>
+  <button data-tab="diary"><svg viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z" transform="translate(-1 0)"/></svg>日记</button>
+</nav>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+'use strict';
+var OCCASIONS = ['上班','约会','运动','宅家','出游','正式场合'];
+var CATS = ['上衣','下装','外套','鞋','配饰'];
+var CITIES = [
+  ['北京',39.9042,116.4074],['上海',31.2304,121.4737],['广州',23.1291,113.2644],
+  ['深圳',22.5431,114.0579],['成都',30.5728,104.0668],['杭州',30.2741,120.1551],
+  ['武汉',30.5928,114.3055],['西安',34.3416,108.9398],['南京',32.0603,118.7969],
+  ['重庆',29.563,106.5516],['天津',39.3434,117.3616],['苏州',31.2989,120.5853],
+  ['长沙',28.2282,112.9388],['郑州',34.7466,113.6254],['青岛',36.0671,120.3826],
+  ['沈阳',41.8057,123.4315],['昆明',25.0389,102.7183],['哈尔滨',45.8038,126.535],
+  ['台北',25.033,121.5654],['香港',22.3193,114.1694]
+];
+
+function load(key, fallback){
+  try{ var v = localStorage.getItem(key); return v ? JSON.parse(v) : fallback; }
+  catch(e){ return fallback; }
+}
+function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ toast('存储空间不够了，删几件带照片的衣服试试'); } }
+function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
+function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){t.style.display='none';},2200); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
+
+var userName = load('mtc_name', '');
+var wardrobe = load('mtc_wardrobe', []);
+var diary = load('mtc_diary', []);
+var savedOutfits = load('mtc_outfits', []);
+var weather = load('mtc_weather', null);
+var occasion = load('mtc_occasion', '上班');
+var currentOutfit = {};
+var customOutfit = {};
+var catFilter = '全部';
+var pendingPhoto = {orig:'', anime:'', useAnime:true};
+
+function byId(id){ for(var i=0;i<wardrobe.length;i++) if(wardrobe[i].id===id) return wardrobe[i]; return null; }
+
+/* ---------- 名字 / 进入 ---------- */
+function enterApp(){
+  document.getElementById('welcome').classList.add('hide');
+  document.getElementById('app').classList.remove('hide');
+  document.getElementById('greetText').textContent = '每天都要有好心情，' + userName;
+  var d = new Date(), wk = ['日','一','二','三','四','五','六'][d.getDay()];
+  document.getElementById('dateLine').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 · 星期' + wk;
+  renderOccasions(); renderWeather(); renderWardrobe(); renderCustom(); renderDiary(); recommend(false);
+}
+document.getElementById('btnEnter').onclick = function(){
+  var v = document.getElementById('nameInput').value.trim();
+  if(!v){ toast('先填一下你的名字'); return; }
+  userName = v; save('mtc_name', userName); enterApp();
+};
+document.getElementById('nameInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') document.getElementById('btnEnter').click();
+});
+document.getElementById('btnRename').onclick = function(){
+  document.getElementById('app').classList.add('hide');
+  document.getElementById('welcome').classList.remove('hide');
+  document.getElementById('nameInput').value = userName;
+};
+
+/* ---------- 天气 ---------- */
+var WCODE = {0:'晴',1:'多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'毛毛雨',53:'毛毛雨',55:'毛毛雨',56:'冻雨',57:'冻雨',61:'小雨',63:'中雨',65:'大雨',66:'冻雨',67:'冻雨',71:'小雪',73:'中雪',75:'大雪',77:'雪粒',80:'阵雨',81:'阵雨',82:'暴雨',85:'阵雪',86:'阵雪',95:'雷阵雨',96:'雷阵雨',99:'雷阵雨'};
+function fetchWeather(lat, lon, placeName){
+  var url = 'https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
+    '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation'+
+    '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1';
+  document.getElementById('weatherBox').innerHTML = '<p class="muted">正在查天气…</p>';
+  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+    weather = {
+      place: placeName || '当前位置',
+      temp: Math.round(d.current.temperature_2m),
+      feels: Math.round(d.current.apparent_temperature),
+      code: d.current.weather_code,
+      wind: Math.round(d.current.wind_speed_10m),
+      rainProb: (d.daily.precipitation_probability_max && d.daily.precipitation_probability_max[0]) || 0,
+      tMax: Math.round(d.daily.temperature_2m_max[0]),
+      tMin: Math.round(d.daily.temperature_2m_min[0]),
+      date: todayStr()
+    };
+    save('mtc_weather', weather);
+    renderWeather(); recommend(false);
+  }).catch(function(){
+    document.getElementById('weatherBox').innerHTML = '<p class="muted">天气没查到，检查一下网络，或者手动选城市再试。</p>';
+  });
+}
+function renderWeather(){
+  var box = document.getElementById('weatherBox');
+  if(!weather){ box.innerHTML = '<p class="muted">还没定位。点下面按钮，用你的位置看天气。</p>'; return; }
+  var stale = weather.date !== todayStr() ? ' · 上次查询，点定位刷新' : '';
+  box.innerHTML =
+    '<div class="place">' + esc(weather.place) + ' · ' + (WCODE[weather.code]||'—') + '</div>' +
+    '<div class="big">' + weather.temp + '<sup>°C</sup></div>' +
+    '<div class="meta">体感 ' + weather.feels + '°C · 今天 ' + weather.tMin + ' ~ ' + weather.tMax + '°C<br>' +
+    '降雨概率 ' + weather.rainProb + '% · 风速 ' + weather.wind + ' km/h' + esc(stale) + '</div>';
+}
+
+/* ---------- 推荐 ---------- */
+function targetWarmth(){
+  if(!weather) return 2;
+  var t = weather.feels;
+  if(t >= 26) return 1;
+  if(t >= 17) return 2;
+  return 3;
+}
+function needCoat(){ return !!weather && weather.feels < 20; }
+function yesterdayWornIds(){
+  var ids = {};
+  var y = new Date(); y.setDate(y.getDate()-1);
+  var ys = y.getFullYear()+'-'+String(y.getMonth()+1).padStart(2,'0')+'-'+String(y.getDate()).padStart(2,'0');
+  diary.forEach(function(e){ if(e.date===ys) (e.itemIds||[]).forEach(function(id){ ids[id]=true; }); });
+  return ids;
+}
+function candidates(cat){
+  var tw = targetWarmth(), yIds = yesterdayWornIds();
+  var pool = wardrobe.filter(function(it){
+    if(it.cat!==cat || it.dirty) return false;
+    if(it.occ && it.occ.length && it.occ.indexOf(occasion)<0) return false;
+    return true;
+  });
+  if(!pool.length) pool = wardrobe.filter(function(it){ return it.cat===cat && !it.dirty; });
+  pool.sort(function(a,b){
+    var sa = Math.abs(a.warmth-tw)*10 + (yIds[a.id]?5:0) + Math.random()*3;
+    var sb = Math.abs(b.warmth-tw)*10 + (yIds[b.id]?5:0) + Math.random()*3;
+    return sa-sb;
+  });
+  return pool;
+}
+function recommend(announce){
+  var cats = ['上衣','下装','鞋'];
+  if(needCoat()) cats.push('外套');
+  if(candidates('配饰').length) cats.push('配饰');
+  currentOutfit = {};
+  cats.forEach(function(cat){
+    var pool = candidates(cat);
+    if(pool.length) currentOutfit[cat] = pool[0].id;
+  });
+  renderCollage('collage', currentOutfit, true);
+  var why = [];
+  if(!wardrobe.length){
+    why.push('衣橱还是空的，先去衣橱页加几件你的衣服，这里就能按天气和场合帮你搭配了');
+  } else {
+    if(weather){
+      why.push('今天' + weather.place + ' ' + (WCODE[weather.code]||'') + '，体感 ' + weather.feels + '°C');
+      var tw = targetWarmth();
+      why.push(tw===1 ? '天热，挑了薄的' : (tw===2 ? '不冷不热，中等厚薄正好' : '天冷，挑了厚的' + (needCoat() ? '，还加了外套' : '')));
+      if(weather.rainProb >= 50) why.push('降雨概率 ' + weather.rainProb + '%，记得带伞，鞋尽量选不怕水的');
+      if(weather.wind >= 30) why.push('风挺大（' + weather.wind + ' km/h），外套别敞着');
+    } else {
+      why.push('还没查天气，先按中等厚薄搭的；定位后会按温度调整');
+    }
+    why.push('场合是「' + occasion + '」，待洗的和昨天穿过的都避开了');
+    var missing = cats.filter(function(c){ return !currentOutfit[c]; });
+    if(missing.length) why.push('衣橱里还缺：' + missing.join('、') + '（干净的）');
+  }
+  document.getElementById('whyBox').textContent = why.join('。') + '。';
+  if(announce && wardrobe.length) toast('搭好了，不喜欢就点某件右上角换一件');
+}
+function slotHTML(cat, item, withSwap){
+  var pic = item && item.img
+    ? '<img src="' + item.img + '" alt="">'
+    : '<span class="ph">' + cat + '</span>';
+  var nm = item ? esc(item.name) : '还没有';
+  var swap = withSwap && item ? '<button class="swap" data-swap="' + cat + '">换一件</button>' : '';
+  return '<div class="slot"><div class="pic">' + pic + '</div>' + swap +
+    '<div class="cap"><span class="cat">' + cat + '</span><span class="nm">' + nm + '</span></div></div>';
+}
+function renderCollage(elId, outfit, withSwap){
+  var cats = CATS.filter(function(c){ return outfit[c] || ['上衣','下装','鞋'].indexOf(c)>=0 || (c==='外套' && needCoat()); });
+  document.getElementById(elId).innerHTML = cats.map(function(cat){
+    return slotHTML(cat, outfit[cat] ? byId(outfit[cat]) : null, withSwap);
+  }).join('');
+  if(withSwap){
+    document.querySelectorAll('#' + elId + ' [data-swap]').forEach(function(btn){
+      btn.onclick = function(){
+        var cat = btn.getAttribute('data-swap');
+        var pool = candidates(cat).filter(function(it){ return it.id !== currentOutfit[cat]; });
+        if(!pool.length){ toast('衣橱里没有别的可换了'); return; }
+        currentOutfit[cat] = pool[Math.floor(Math.random()*Math.min(pool.length,3))].id;
+        renderCollage('collage', currentOutfit, true);
+      };
+    });
+  }
+}
+function wearOutfit(outfit, source){
+  var ids = CATS.map(function(c){ return outfit[c]; }).filter(Boolean);
+  if(!ids.length){ toast('还没搭好呢'); return; }
+  var names = ids.map(function(id){ var it=byId(id); return it ? it.name : ''; }).filter(Boolean);
+  diary = diary.filter(function(e){ return e.date !== todayStr(); });
+  diary.unshift({date: todayStr(), itemIds: ids, names: names, occasion: occasion, source: source,
+    weather: weather ? (weather.place + ' ' + weather.temp + '°C ' + (WCODE[weather.code]||'')) : ''});
+  save('mtc_diary', diary);
+  ids.forEach(function(id){ var it=byId(id); if(it) it.dirty = true; });
+  save('mtc_wardrobe', wardrobe);
+  renderWardrobe(); renderDiary();
+  toast('记好了，今天就穿这套。这几件已标待洗');
+}
+
+/* ---------- 衣橱 ---------- */
+function renderWardrobe(){
+  document.getElementById('wardCount').textContent = wardrobe.length ? wardrobe.length + ' 件' : '';
+  var filters = ['全部'].concat(CATS);
+  document.getElementById('catFilter').innerHTML = filters.map(function(c){
+    return '<button class="chip' + (catFilter===c ? ' on' : '') + '" data-filter="' + c + '">' + c + '</button>';
+  }).join('');
+  document.querySelectorAll('[data-filter]').forEach(function(b){
+    b.onclick = function(){ catFilter = b.getAttribute('data-filter'); renderWardrobe(); };
+  });
+  var list = wardrobe.filter(function(it){ return catFilter==='全部' || it.cat===catFilter; });
+  document.getElementById('wardGrid').innerHTML = list.map(function(it){
+    var pic = it.img ? '<img src="' + it.img + '" alt="">' : '<span class="ph">' + it.cat + '</span>';
+    var warm = it.warmth===1 ? '薄' : (it.warmth===2 ? '中等' : '厚');
+    return '<div class="item"><div class="pic">' + pic + '</div>' +
+      '<div class="nm">' + esc(it.name) + '</div>' +
+      '<div class="tag">' + it.cat + (it.color ? ' · ' + esc(it.color) : '') + ' · ' + warm +
+      (it.dirty ? ' · <span class="dirty">待洗</span>' : '') + '</div>' +
+      '<div class="ops"><button data-wash="' + it.id + '">' + (it.dirty ? '洗好了' : '标待洗') + '</button>' +
+      '<button data-del="' + it.id + '">删除</button></div></div>';
+  }).join('');
+  document.getElementById('wardEmpty').classList.toggle('hide', list.length > 0);
+  document.querySelectorAll('[data-del]').forEach(function(b){
+    b.onclick = function(){
+      wardrobe = wardrobe.filter(function(it){ return it.id !== b.getAttribute('data-del'); });
+      save('mtc_wardrobe', wardrobe); renderWardrobe(); renderCustom(); recommend(false);
+    };
+  });
+  document.querySelectorAll('[data-wash]').forEach(function(b){
+    b.onclick = function(){
+      var it = byId(b.getAttribute('data-wash'));
+      if(it){ it.dirty = !it.dirty; save('mtc_wardrobe', wardrobe); renderWardrobe(); }
+    };
+  });
+}
+
+/* 拍照转动画风：色块化 + 提饱和 + 描边，纯 canvas 本地处理 */
+function cartoonize(img){
+  var max = 640;
+  var scale = Math.min(1, max / Math.max(img.width, img.height));
+  var w = Math.round(img.width*scale), h = Math.round(img.height*scale);
+  var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
+  var ctx = cv.getContext('2d');
+  ctx.drawImage(img, 0, 0, w, h);
+  var data = ctx.getImageData(0,0,w,h), px = data.data;
+  var levels = 5;
+  for(var i=0;i<px.length;i+=4){
+    var r=px[i], g=px[i+1], b=px[i+2];
+    var avg = (r+g+b)/3, sat = 1.45;
+    r = avg + (r-avg)*sat; g = avg + (g-avg)*sat; b = avg + (b-avg)*sat;
+    px[i]   = Math.round(Math.round(r/255*(levels-1))/(levels-1)*255);
+    px[i+1] = Math.round(Math.round(g/255*(levels-1))/(levels-1)*255);
+    px[i+2] = Math.round(Math.round(b/255*(levels-1))/(levels-1)*255);
+  }
+  ctx.putImageData(data,0,0);
+  var src = ctx.getImageData(0,0,w,h).data;
+  var edge = ctx.createImageData(w,h), ep = edge.data;
+  function gray(x,y){ var j=(y*w+x)*4; return (src[j]+src[j+1]+src[j+2])/3; }
+  for(var y=1;y<h-1;y++) for(var x=1;x<w-1;x++){
+    var d = Math.abs(gray(x+1,y)-gray(x-1,y)) + Math.abs(gray(x,y+1)-gray(x,y-1));
+    var k = (y*w+x)*4;
+    if(d > 90){ ep[k]=40; ep[k+1]=30; ep[k+2]=50; ep[k+3]=Math.min(200,(d-90)*2); }
+  }
+  var ecv = document.createElement('canvas'); ecv.width=w; ecv.height=h;
+  ecv.getContext('2d').putImageData(edge,0,0);
+  ctx.drawImage(ecv,0,0);
+  return cv.toDataURL('image/jpeg', 0.85);
+}
+function shrinkOriginal(img){
+  var max = 640, scale = Math.min(1, max/Math.max(img.width,img.height));
+  var cv = document.createElement('canvas');
+  cv.width = Math.round(img.width*scale); cv.height = Math.round(img.height*scale);
+  cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+  return cv.toDataURL('image/jpeg', 0.85);
+}
+
+/* ---------- 自定义搭配 ---------- */
+function renderCustom(){
+  renderCollage('customCollage', customOutfit, false);
+  document.getElementById('customPickers').innerHTML = CATS.map(function(cat){
+    var opts = wardrobe.filter(function(it){ return it.cat===cat; }).map(function(it){
+      return '<option value="' + it.id + '"' + (customOutfit[cat]===it.id ? ' selected' : '') + '>' +
+        esc(it.name) + (it.dirty ? '（待洗）' : '') + '</option>';
+    }).join('');
+    return '<label>' + cat + '</label><select data-pick="' + cat + '"><option value="">不选</option>' + opts + '</select>';
+  }).join('');
+  document.querySelectorAll('[data-pick]').forEach(function(sel){
+    sel.onchange = function(){
+      var cat = sel.getAttribute('data-pick');
+      if(sel.value) customOutfit[cat] = sel.value; else delete customOutfit[cat];
+      renderCollage('customCollage', customOutfit, false);
+    };
+  });
+  var box = document.getElementById('savedOutfits');
+  if(!savedOutfits.length){ box.innerHTML = '<p class="muted">还没保存过搭配。</p>'; return; }
+  box.innerHTML = savedOutfits.map(function(o, idx){
+    return '<div class="entry"><span class="ops"><button data-load-outfit="' + idx + '">载入</button>' +
+      '<button data-del-outfit="' + idx + '">删除</button></span>' + esc(o.names.join(' + ')) + '</div>';
+  }).join('');
+  box.querySelectorAll('[data-load-outfit]').forEach(function(b){
+    b.onclick = function(){ customOutfit = Object.assign({}, savedOutfits[+b.getAttribute('data-load-outfit')].outfit); renderCustom(); };
+  });
+  box.querySelectorAll('[data-del-outfit]').forEach(function(b){
+    b.onclick = function(){ savedOutfits.splice(+b.getAttribute('data-del-outfit'),1); save('mtc_outfits',savedOutfits); renderCustom(); };
+  });
+}
+
+/* ---------- 日记 ---------- */
+function renderDiary(){
+  var box = document.getElementById('diaryList');
+  if(!diary.length){ box.innerHTML = '<p class="muted">还没有记录。在今日推荐里点「就穿这套，记日记」就会记到这里。</p>'; return; }
+  box.innerHTML = diary.map(function(e){
+    return '<div class="entry"><div class="d">' + esc(e.date) +
+      (e.occasion ? ' · ' + esc(e.occasion) : '') + (e.weather ? ' · ' + esc(e.weather) : '') +
+      '</div>' + esc((e.names||[]).join(' + ')) + '</div>';
+  }).join('');
+}
+
+/* ---------- 初始化与事件 ---------- */
+function renderOccasions(){
+  document.getElementById('occRow').innerHTML = OCCASIONS.map(function(o){
+    return '<button class="chip' + (occasion===o ? ' on' : '') + '" data-occ="' + o + '">' + o + '</button>';
+  }).join('');
+  document.querySelectorAll('[data-occ]').forEach(function(b){
+    b.onclick = function(){ occasion = b.getAttribute('data-occ'); save('mtc_occasion', occasion); renderOccasions(); recommend(false); };
+  });
+  document.getElementById('fOccRow').innerHTML = OCCASIONS.map(function(o){
+    return '<button class="chip" data-focc="' + o + '">' + o + '</button>';
+  }).join('');
+  document.querySelectorAll('[data-focc]').forEach(function(b){
+    b.onclick = function(){ b.classList.toggle('on'); };
+  });
+}
+document.querySelectorAll('nav button').forEach(function(b){
+  b.onclick = function(){
+    document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); });
+    b.classList.add('on');
+    ['today','wardrobe','custom','diary'].forEach(function(t){
+      document.getElementById('tab-' + t).classList.toggle('hide', t !== b.getAttribute('data-tab'));
+    });
+    window.scrollTo(0,0);
+    if(b.getAttribute('data-tab')==='custom') renderCustom();
+    if(b.getAttribute('data-tab')==='diary') renderDiary();
+  };
+});
+var citySel = document.getElementById('citySel');
+CITIES.forEach(function(c, i){
+  var op = document.createElement('option'); op.value = i; op.textContent = c[0]; citySel.appendChild(op);
+});
+citySel.onchange = function(){
+  if(citySel.value === '') return;
+  var c = CITIES[+citySel.value];
+  fetchWeather(c[1], c[2], c[0]);
+};
+document.getElementById('btnLocate').onclick = function(){
+  if(!navigator.geolocation){ toast('这个设备不支持定位，手动选城市吧'); return; }
+  document.getElementById('weatherBox').innerHTML = '<p class="muted">正在定位…</p>';
+  navigator.geolocation.getCurrentPosition(function(pos){
+    fetchWeather(pos.coords.latitude.toFixed(4), pos.coords.longitude.toFixed(4), '当前位置');
+  }, function(){
+    document.getElementById('weatherBox').innerHTML = '<p class="muted">定位没成功（可能没给权限），手动选个城市吧。</p>';
+  }, {timeout: 10000});
+};
+document.getElementById('btnRecommend').onclick = function(){ recommend(true); };
+document.getElementById('btnShuffle').onclick = function(){ recommend(true); };
+document.getElementById('btnWear').onclick = function(){ wearOutfit(currentOutfit, '推荐'); };
+document.getElementById('btnWearCustom').onclick = function(){ wearOutfit(customOutfit, '自定义'); };
+document.getElementById('btnSaveCustom').onclick = function(){
+  var ids = CATS.map(function(c){ return customOutfit[c]; }).filter(Boolean);
+  if(!ids.length){ toast('先挑几件再保存'); return; }
+  var names = ids.map(function(id){ var it=byId(id); return it ? it.name : ''; }).filter(Boolean);
+  savedOutfits.unshift({outfit: Object.assign({}, customOutfit), names: names});
+  save('mtc_outfits', savedOutfits); renderCustom(); toast('这套保存好了');
+};
+document.getElementById('photoInput').onchange = function(ev){
+  var file = ev.target.files && ev.target.files[0];
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var img = new Image();
+    img.onload = function(){
+      pendingPhoto.orig = shrinkOriginal(img);
+      pendingPhoto.anime = cartoonize(img);
+      pendingPhoto.useAnime = true;
+      var pv = document.getElementById('photoPreview');
+      pv.src = pendingPhoto.anime; pv.style.display = 'block';
+      document.getElementById('styleRow').classList.remove('hide');
+      document.getElementById('styleAnime').classList.add('on');
+      document.getElementById('styleOrig').classList.remove('on');
+      toast('转成动画风了，可以切换原图对比');
+    };
+    img.src = reader.result;
+  };
+  reader.readAsDataURL(file);
+};
+document.getElementById('styleAnime').onclick = function(){
+  pendingPhoto.useAnime = true;
+  document.getElementById('photoPreview').src = pendingPhoto.anime;
+  this.classList.add('on'); document.getElementById('styleOrig').classList.remove('on');
+};
+document.getElementById('styleOrig').onclick = function(){
+  pendingPhoto.useAnime = false;
+  document.getElementById('photoPreview').src = pendingPhoto.orig;
+  this.classList.add('on'); document.getElementById('styleAnime').classList.remove('on');
+};
+document.getElementById('btnAdd').onclick = function(){
+  var name = document.getElementById('fName').value.trim();
+  if(!name){ toast('先给这件衣服起个名字'); return; }
+  var occ = [];
+  document.querySelectorAll('[data-focc].on').forEach(function(b){ occ.push(b.getAttribute('data-focc')); });
+  wardrobe.unshift({
+    id: uid(), name: name,
+    cat: document.getElementById('fCat').value,
+    color: document.getElementById('fColor').value.trim(),
+    warmth: +document.getElementById('fWarmth').value,
+    occ: occ,
+    img: pendingPhoto.orig ? (pendingPhoto.useAnime ? pendingPhoto.anime : pendingPhoto.orig) : '',
+    dirty: false
+  });
+  save('mtc_wardrobe', wardrobe);
+  document.getElementById('fName').value = '';
+  document.getElementById('fColor').value = '';
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('styleRow').classList.add('hide');
+  document.querySelectorAll('[data-focc].on').forEach(function(b){ b.classList.remove('on'); });
+  pendingPhoto = {orig:'', anime:'', useAnime:true};
+  renderWardrobe(); recommend(false); toast('加入衣橱了');
+};
+
+/* ---------- 启动 ---------- */
+if(userName){
+  enterApp();
+} else {
+  document.getElementById('welcome').classList.remove('hide');
+}
+</script>
+</body>
+</html>
