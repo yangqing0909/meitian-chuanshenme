@@ -1,0 +1,69 @@
+name: Build unsigned IPA
+
+# 手动触发（GitHub 仓库页面 Actions 页点 Run workflow），push 到 main 也会自动跑
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+
+jobs:
+  build-ipa:
+    runs-on: macos-14
+    steps:
+      - name: 拉代码
+        uses: actions/checkout@v4
+
+      - name: 装 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 装依赖
+        run: npm install
+
+      - name: 生成 iOS 工程
+        run: |
+          if [ ! -d ios ]; then
+            npx cap add ios
+          fi
+          npx cap sync ios
+
+      - name: 补定位和相册权限说明
+        run: |
+          PLIST=ios/App/App/Info.plist
+          /usr/libexec/PlistBuddy -c "Add :NSLocationWhenInUseUsageDescription string 定位用来查你附近的天气，好推荐今天穿什么" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSLocationWhenInUseUsageDescription 定位用来查你附近的天气，好推荐今天穿什么" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSCameraUsageDescription string 拍照用来把你的衣服加进衣橱" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSCameraUsageDescription 拍照用来把你的衣服加进衣橱" "$PLIST"
+          /usr/libexec/PlistBuddy -c "Add :NSPhotoLibraryUsageDescription string 选照片用来把你的衣服加进衣橱" "$PLIST" 2>/dev/null || \
+          /usr/libexec/PlistBuddy -c "Set :NSPhotoLibraryUsageDescription 选照片用来把你的衣服加进衣橱" "$PLIST"
+
+      - name: 编译（不签名）
+        run: |
+          cd ios/App
+          xcodebuild \
+            -workspace App.xcworkspace \
+            -scheme App \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+
+      - name: 打包成未签名 IPA
+        run: |
+          APP_PATH=$(find ios/App/build -name "App.app" -type d | head -1)
+          echo "找到 App: $APP_PATH"
+          mkdir -p Payload
+          cp -R "$APP_PATH" Payload/
+          zip -r unsigned.ipa Payload
+          ls -lh unsigned.ipa
+
+      - name: 上传 IPA 供下载
+        uses: actions/upload-artifact@v4
+        with:
+          name: meitian-chuanshenme-unsigned-ipa
+          path: unsigned.ipa
+          retention-days: 30
