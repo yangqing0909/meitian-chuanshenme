@@ -2,19 +2,20 @@
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#ffffff">
 <title>每天穿什么</title>
 <style>
   *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-  html,body{margin:0;padding:0}
-  body{font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:#fff;color:#111;min-height:100vh;-webkit-font-smoothing:antialiased}
+  html,body{margin:0;padding:0;background:#fff;overscroll-behavior:none;touch-action:pan-x pan-y}
+  body{font-family:-apple-system,"PingFang SC","Helvetica Neue","Microsoft YaHei",sans-serif;background:#fff;color:#111;min-height:100vh;min-height:100dvh;overscroll-behavior-y:none;-webkit-font-smoothing:antialiased}
   input,textarea,select,button{font-family:inherit}
   input:focus,textarea:focus,select:focus,button:focus{outline:none;box-shadow:none}
   .hide{display:none!important}
   .muted{color:#999;font-size:13px;line-height:1.7;font-weight:300}
 
   /* ---------- 填名字页 ---------- */
-  #welcome{min-height:100vh;display:flex;flex-direction:column;justify-content:center;padding:0 36px calc(env(safe-area-inset-bottom) + 40px)}
+  #welcome{min-height:100vh;min-height:100dvh;background:#fff;display:flex;flex-direction:column;justify-content:center;padding:0 36px calc(env(safe-area-inset-bottom) + 40px)}
   #welcome .kicker{font-size:12px;letter-spacing:.35em;color:#bbb;text-transform:uppercase;margin-bottom:22px}
   #welcome h1{margin:0 0 14px;font-size:38px;font-weight:200;letter-spacing:.04em;line-height:1.35}
   #welcome p{margin:0 0 56px;color:#999;font-size:14px;font-weight:300;line-height:1.8}
@@ -49,8 +50,8 @@
   .btn.ghost:active{border-color:#111}
   .btn.small{padding:6px 12px;font-size:12px;letter-spacing:.08em}
   .btn.block-btn{width:100%;padding:15px}
-  select,input[type=text]{width:100%;border:0;border-bottom:1px solid #ddd;border-radius:0;background:transparent;padding:10px 2px;font-size:15px;font-weight:300;color:#111;margin:2px 0 18px;appearance:none;-webkit-appearance:none}
-  select:focus,input[type=text]:focus{border-bottom-color:#111}
+  select,input[type=text],input[type=password],input[type=time]{width:100%;border:0;border-bottom:1px solid #ddd;border-radius:0;background:transparent;padding:10px 2px;font-size:16px;font-weight:300;color:#111;margin:2px 0 18px;appearance:none;-webkit-appearance:none}
+  select:focus,input[type=text]:focus,input[type=password]:focus,input[type=time]:focus{border-bottom-color:#111;outline:none;box-shadow:none}
   label{font-size:12px;letter-spacing:.2em;color:#aaa;display:block;margin-top:6px}
   .chip{border:1px solid #e3e3e3;background:#fff;color:#888;padding:8px 16px;font-size:13px;cursor:pointer;border-radius:999px;font-weight:300}
   .chip.on{background:#111;color:#fff;border-color:#111}
@@ -94,9 +95,58 @@
 
   /* 底栏：极简平面 */
   nav{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #eee;display:flex;padding-bottom:env(safe-area-inset-bottom);z-index:10}
-  nav button{flex:1;background:none;border:0;color:#bbb;padding:10px 0 9px;font-size:11px;letter-spacing:.2em;cursor:pointer}
+  nav button{flex:1;background:none;border:0;color:#bbb;padding:10px 0 9px;font-size:11px;letter-spacing:.12em;cursor:pointer}
   nav button.on{color:#111}
   nav svg{display:block;margin:0 auto 4px;width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.2;stroke-linecap:round;stroke-linejoin:round}
+  /* 批量添加 */
+  .batch-item{display:grid;grid-template-columns:64px 1fr;gap:16px;border-top:1px solid #f0f0f0;padding:20px 0}
+  .batch-item .thumb{background:#f5f5f5;aspect-ratio:3/4;display:flex;align-items:center;justify-content:center;overflow:hidden;color:#ccc;font-size:11px;letter-spacing:.2em}
+  .batch-item .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+  .batch-item select,.batch-item input[type=text]{margin:2px 0 10px;padding:7px 2px;font-size:16px}
+  .batch-item .cols{display:grid;grid-template-columns:1fr 1fr;gap:0 16px}
+  .batch-item .del{background:none;border:0;padding:0;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  /* 问搭配聊天 */
+  .chatlog{display:flex;flex-direction:column;gap:14px;margin-bottom:24px}
+  .msg{max-width:86%;padding:12px 16px;font-size:14px;font-weight:300;line-height:1.9;white-space:pre-wrap;word-break:break-word}
+  .msg.me{align-self:flex-end;background:#111;color:#fff}
+  .msg.ai{align-self:flex-start;background:#f5f5f5;color:#111}
+  .chatbar{display:flex;gap:10px;align-items:flex-end}
+  .chatbar input{flex:1;margin:0}
+  .chatbar .btn{flex:none}
+  .stat-row{display:flex;justify-content:space-between;gap:12px;border-bottom:1px solid #f0f0f0;padding:12px 0;font-size:14px;font-weight:300}
+  .stat-row .n{color:#bbb;font-size:12px;letter-spacing:.1em;white-space:nowrap}
+  /* 洗护提醒 */
+  .laundry-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #f0f0f0;padding:12px 0;font-size:14px;font-weight:300}
+  .laundry-row .meta{color:#bbb;font-size:12px;letter-spacing:.05em;margin-top:2px}
+  .laundry-row button{flex:none;background:#fff;color:#111;border:1px solid #ddd;padding:7px 14px;font-size:12px;letter-spacing:.08em;cursor:pointer;border-radius:0}
+  .laundry-row button:active{border-color:#111}
+  /* 一周计划 */
+  .week-day{border-bottom:1px solid #f0f0f0;padding:16px 0}
+  .week-day .d{font-size:12px;letter-spacing:.2em;color:#bbb;display:flex;justify-content:space-between;align-items:baseline;gap:12px}
+  .week-day .d button{background:none;border:0;padding:0;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px;letter-spacing:.08em;white-space:nowrap}
+  .week-day .names{font-size:14px;font-weight:300;line-height:1.8;margin-top:6px}
+  .week-day .w{color:#999;font-size:12px;font-weight:300;line-height:1.7;margin-top:2px}
+  /* 提醒预览：始终按今天展示 */
+  .reminder-preview{background:#f5f5f5;padding:16px;margin-top:14px}
+  .reminder-preview .when{color:#999;font-size:12px;letter-spacing:.08em;margin-bottom:8px}
+  .reminder-preview .text{font-size:14px;font-weight:300;line-height:1.9}
+  /* 自定义提醒 */
+  .custom-reminder-row{display:flex;justify-content:space-between;align-items:center;gap:12px;border-bottom:1px solid #f0f0f0;padding:13px 0;font-size:14px;font-weight:300}
+  .custom-reminder-row .meta{color:#bbb;font-size:12px;letter-spacing:.05em;margin-top:2px}
+  .custom-reminder-row .ops{flex:none;display:flex;align-items:center;gap:14px}
+  .custom-reminder-row .ops .chip{padding:5px 13px;font-size:12px}
+  .custom-reminder-row .ops .del{background:none;border:0;padding:0;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+  /* 出门检查清单 */
+  .check-row{display:flex;align-items:center;gap:12px;border-bottom:1px solid #f0f0f0;padding:13px 0;font-size:14px;font-weight:300}
+  .check-box{flex:none;width:20px;height:20px;border:1px solid #ccc;background:#fff;color:#fff;padding:0;font-size:12px;line-height:18px;cursor:pointer;border-radius:0}
+  .check-row.done .check-box{background:#111;border-color:#111}
+  .check-row.done .check-name{color:#bbb;text-decoration:line-through}
+  .check-row .check-why{color:#bbb;font-size:12px;margin-left:8px}
+  .check-row .check-del{margin-left:auto;background:none;border:0;padding:0;font-size:12px;color:#999;cursor:pointer;text-decoration:underline;text-underline-offset:3px;flex:none}
+  .check-add{display:flex;gap:12px;align-items:flex-end;margin-top:18px}
+  .check-add input{flex:1;margin:0}
+  .check-add .btn{flex:none}
+  .check-alldone{margin-top:18px;font-size:14px;font-weight:300;letter-spacing:.06em}
   .toast{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom) + 92px);transform:translateX(-50%);background:#111;color:#fff;padding:11px 22px;font-size:13px;letter-spacing:.08em;display:none;z-index:20;max-width:88vw;text-align:center;font-weight:300}
 </style>
 </head>
@@ -124,6 +174,7 @@
     <div class="block">
       <h2>天气<span class="en">WEATHER</span></h2>
       <div class="weather" id="weatherBox"><p class="muted">还没定位。点下面按钮，用你的位置看天气。</p></div>
+      <div id="weatherAlertBox"></div>
       <div class="row" style="margin-top:20px">
         <button class="btn ghost" id="btnLocate">定位看天气</button>
       </div>
@@ -146,10 +197,36 @@
         <button class="btn ghost block-btn" id="btnWear">就穿这套，记日记</button>
       </div>
     </div>
+    <div class="block">
+      <h2>出门检查<span class="en">CHECKLIST</span></h2>
+      <div id="checklistBox"></div>
+      <div class="check-add">
+        <input type="text" id="checklistInput" placeholder="自己加一样，比如：充电宝、钥匙、药" maxlength="20">
+        <button class="btn ghost" id="btnCheckAdd">添加</button>
+      </div>
+      <p class="muted" style="margin-top:12px">自己加的每天都会出现，点「删除」就不带了；勾选到明天自动清零。</p>
+    </div>
+    <div class="block">
+      <h2>明日预告<span class="en">TOMORROW</span></h2>
+      <div id="tomorrowBox"><p class="muted">定位或选城市查到天气后，这里会按明天的温度提前搭一套。</p></div>
+      <div class="collage" id="tomorrowCollage" style="margin-top:22px"></div>
+      <p class="why" id="tomorrowWhy"></p>
+    </div>
+    <div class="block">
+      <h2>一周计划<span class="en">WEEK PLAN</span></h2>
+      <div id="weekPlanBox"><p class="muted">定位或选城市查到天气后，这里会按未来 7 天的温度提前排好一周穿什么。</p></div>
+      <div class="actions">
+        <button class="btn ghost" id="btnWeekRefresh">重新排一周</button>
+      </div>
+    </div>
   </section>
 
   <!-- 衣橱 -->
   <section id="tab-wardrobe" class="hide">
+    <div class="block">
+      <h2>洗护提醒<span class="en">LAUNDRY</span></h2>
+      <div id="laundryBox"></div>
+    </div>
     <div class="block">
       <h2>我的衣橱<span class="en" id="wardCount"></span></h2>
       <div class="row" id="catFilter" style="margin-bottom:24px"></div>
@@ -161,23 +238,39 @@
     </div>
     <div class="block">
       <h2>加一件衣服<span class="en">ADD</span></h2>
-      <label>拍照 / 选照片（会自动转动画风）</label>
+      <label>拍照 / 选照片（只存原图）</label>
       <input type="file" id="photoInput" accept="image/*">
       <img id="photoPreview" alt="预览">
-      <div class="row hide" id="styleRow" style="margin-bottom:8px">
-        <button class="chip on" id="styleAnime">动画风</button>
-        <button class="chip" id="styleOrig">原图</button>
-      </div>
+      <p class="muted hide" id="aiHint" style="margin:10px 0"></p>
       <label>名字</label><input type="text" id="fName" placeholder="比如：白色短袖T恤">
       <label>类别</label>
-      <select id="fCat"><option>上衣</option><option>下装</option><option>外套</option><option>鞋</option><option>配饰</option></select>
+      <select id="fCat"><option>上衣</option><option>内搭</option><option>内搭裤</option><option>下装</option><option>外套</option><option>鞋</option><option>配饰</option></select>
       <label>颜色</label><input type="text" id="fColor" placeholder="比如：白色">
       <label>厚薄</label>
       <select id="fWarmth"><option value="1">薄（夏天穿）</option><option value="2" selected>中等（春秋穿）</option><option value="3">厚（冬天穿）</option></select>
+      <label>风格</label>
+      <select id="fStyle"><option value="">未填</option><option>简约</option><option>休闲</option><option>正式</option><option>运动</option><option>街头</option><option>甜美</option><option>复古</option></select>
+      <label>版型松紧</label>
+      <select id="fFit"><option>修身</option><option selected>合身</option><option>宽松</option></select>
+      <label>舒适度</label>
+      <select id="fComfort"><option value="5">很舒服</option><option value="4">舒服</option><option value="3" selected>一般</option><option value="2">有点不舒服</option><option value="1">不太舒服</option></select>
       <label>适合场合（可多选，不选 = 都行）</label>
       <div class="row" id="fOccRow" style="margin:12px 0 26px"></div>
       <button class="btn block-btn" id="btnAdd">加入衣橱</button>
-      <p class="muted" style="margin-top:14px">不拍照也能加：填好名字等信息直接加入。</p>
+      <button class="btn ghost block-btn hide" id="btnCancelEdit" style="margin-top:10px">取消编辑</button>
+      <p class="muted" style="margin-top:14px">不拍照也能加：填好名字等信息直接加入。加错了在衣橱里点「编辑」就能改。</p>
+    </div>
+    <div class="block">
+      <h2>批量添加<span class="en">BATCH ADD</span></h2>
+      <label>一次选多张照片（有 Key 会逐张自动识别）</label>
+      <input type="file" id="batchPhotoInput" accept="image/*" multiple>
+      <p class="muted hide" id="batchHint" style="margin:10px 0"></p>
+      <div id="batchList"></div>
+      <div class="actions">
+        <button class="btn ghost" id="btnBatchManual">手动加一行</button>
+        <button class="btn hide" id="btnBatchSave">全部加入衣橱</button>
+      </div>
+      <p class="muted" style="margin-top:14px">不拍照也能批量加：点「手动加一行」，填好再加下一行，最后一起保存。</p>
     </div>
   </section>
 
@@ -199,12 +292,91 @@
     </div>
   </section>
 
+  <!-- 问搭配 -->
+  <section id="tab-chat" class="hide">
+    <div class="block">
+      <h2>设置<span class="en">SETTINGS</span></h2>
+      <label>智谱 API Key</label>
+      <input type="password" id="keyInput" placeholder="填好后拍照认衣服和问搭配才能用" autocomplete="off">
+      <div class="row">
+        <button class="btn ghost small" id="btnSaveKey">保存 Key</button>
+        <button class="btn ghost small" id="btnClearKey">清除</button>
+      </div>
+      <p class="muted" style="margin-top:14px">Key 只存在这台手机的本地存储里，不会上传到我们的服务器，也不会写进 App 代码。没有 Key 时，其他功能照常能用。</p>
+    </div>
+    <div class="block">
+      <h2>备份与恢复<span class="en">BACKUP</span></h2>
+      <div class="row">
+        <button class="btn ghost small" id="btnExport">导出备份</button>
+        <button class="btn ghost small" id="btnImport">导入备份</button>
+      </div>
+      <input type="file" id="importInput" accept="application/json,.json" class="hide">
+      <p class="muted" style="margin-top:14px">备份包含名字、衣橱（含照片）、搭配和日记，换手机或误删后导入就能恢复。<b>智谱 Key 不会进备份</b>，新手机上重新填一次就行。导入会覆盖现在的数据。</p>
+    </div>
+    <div class="block">
+      <h2>出门提醒<span class="en">REMINDER</span></h2>
+      <div class="row">
+        <button class="chip" id="btnReminderToggle">关</button>
+      </div>
+      <label style="margin-top:18px">提醒时间</label>
+      <input type="time" id="reminderTime" value="07:30">
+      <p class="muted" id="reminderHint" style="margin-top:6px">出门前喊你一声，手机钥匙别落下，天气不好还会提醒你带伞带外套。</p>
+      <div class="reminder-preview" id="reminderPreview"></div>
+    </div>
+    <div class="block">
+      <h2>每日温馨提醒<span class="en">MORNING</span></h2>
+      <div class="row">
+        <button class="chip on" id="btnWarmToggle">开</button>
+      </div>
+      <label style="margin-top:18px">提醒时间</label>
+      <input type="time" id="warmTime" value="09:00">
+      <p class="muted" id="warmHint" style="margin-top:6px">每天早上跟你道声早安，说说今天天气，再送你一句暖心话。</p>
+      <div class="reminder-preview" id="warmPreview"></div>
+    </div>
+    <div class="block">
+      <h2>天气突变提醒<span class="en">WEATHER ALERT</span></h2>
+      <div class="row">
+        <button class="chip on" id="btnAlertToggle">开</button>
+      </div>
+      <p class="muted" id="alertHint" style="margin-top:6px">要是突然降温、下雨或刮大风，我会提前约 1 小时喊你带外套、带伞，别冻着也别淋着。</p>
+    </div>
+    <div class="block">
+      <h2>自定义提醒<span class="en">CUSTOM</span></h2>
+      <div id="customReminderList"></div>
+      <label style="margin-top:18px">提醒内容</label>
+      <input type="text" id="customReminderText" placeholder="比如：记得吃药、带工牌" maxlength="60" autocomplete="off">
+      <label>提醒时间</label>
+      <input type="time" id="customReminderTime" value="08:00">
+      <label>重复</label>
+      <select id="customReminderRepeat">
+        <option value="daily">每天</option>
+        <option value="once">只提醒一次</option>
+      </select>
+      <div class="row">
+        <button class="btn ghost small" id="btnAddCustomReminder">添加提醒</button>
+      </div>
+      <p class="muted" id="customReminderHint" style="margin-top:14px">想让我提醒你什么，写下来，我到点喊你。</p>
+    </div>
+    <div class="block">
+      <h2>问搭配<span class="en">ASK AI</span></h2>
+      <div class="chatlog" id="chatLog"></div>
+      <div class="chatbar">
+        <input type="text" id="chatInput" placeholder="比如：明天约会，这件红毛衣配什么？" autocomplete="off">
+        <button class="btn" id="btnSendChat">发送</button>
+      </div>
+    </div>
+  </section>
+
   <!-- 日记 -->
   <section id="tab-diary" class="hide">
     <div class="block">
+      <h2>穿搭统计<span class="en">STATS</span></h2>
+      <div id="statsBox"></div>
+    </div>
+    <div class="block">
       <h2>穿搭日记<span class="en">DIARY</span></h2>
       <div id="diaryList"></div>
-      <p class="muted" style="margin-top:20px">记了日记的衣服会自动标成「待洗」，推荐时不会再推；洗好了在衣橱里点「洗好了」。</p>
+      <p class="muted" style="margin-top:20px">记日记会给这几件衣服记一次穿次，穿够次数就会出现在衣橱页的「洗护提醒」里，推荐时也会避开；洗完点「已清洗」就清零刷新。</p>
     </div>
   </section>
 </main>
@@ -212,6 +384,7 @@
   <button data-tab="today" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>今日推荐</button>
   <button data-tab="wardrobe"><svg viewBox="0 0 24 24"><path d="M9 4L4 7l2 3 2-1v11h8V9l2 1 2-3-5-3a3 3 0 0 1-6 0z"/></svg>衣橱</button>
   <button data-tab="custom"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="7" height="7"/><rect x="13" y="4" width="7" height="7"/><rect x="4" y="13" width="7" height="7"/><rect x="13" y="13" width="7" height="7"/></svg>自己搭</button>
+  <button data-tab="chat"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>问搭配</button>
   <button data-tab="diary"><svg viewBox="0 0 24 24"><path d="M5 3h13a1 1 0 0 1 1 1v17l-3-2-3 2-3-2-3 2V4a1 1 0 0 1 1-1z" transform="translate(-1 0)"/></svg>日记</button>
 </nav>
 </div>
@@ -219,8 +392,16 @@
 
 <script>
 'use strict';
+/* 禁止缩放：拦 iOS 双指捏合手势和双击放大，正常滚动/点击不受影响 */
+['gesturestart','gesturechange','gestureend'].forEach(function(ev){
+  document.addEventListener(ev, function(e){ e.preventDefault(); }, {passive:false});
+});
+document.addEventListener('dblclick', function(e){ e.preventDefault(); }, {passive:false});
 var OCCASIONS = ['上班','约会','运动','宅家','出游','正式场合'];
-var CATS = ['上衣','下装','外套','鞋','配饰'];
+var CATS = ['上衣','内搭','内搭裤','下装','外套','鞋','配饰'];
+var STYLES = ['简约','休闲','正式','运动','街头','甜美','复古'];
+var FITS = ['修身','合身','宽松'];
+var OCC_STYLES = {'上班':['简约','正式'],'约会':['简约','甜美'],'运动':['运动','休闲'],'宅家':['休闲'],'出游':['休闲','街头'],'正式场合':['正式']};
 var CITIES = [
   ['北京',39.9042,116.4074],['上海',31.2304,121.4737],['广州',23.1291,113.2644],
   ['深圳',22.5431,114.0579],['成都',30.5728,104.0668],['杭州',30.2741,120.1551],
@@ -238,6 +419,11 @@ function load(key, fallback){
 function save(key, val){ try{ localStorage.setItem(key, JSON.stringify(val)); }catch(e){ toast('存储空间不够了，删几件带照片的衣服试试'); } }
 function uid(){ return Date.now().toString(36) + Math.random().toString(36).slice(2,7); }
 function todayStr(){ var d=new Date(); return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function dateStrOf(d){ return d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0'); }
+function addDaysStr(base, n){ var p=base.split('-'), d=new Date(+p[0], +p[1]-1, +p[2]+n); return dateStrOf(d); }
+function weekdayLabel(ds){ var p=ds.split('-'), d=new Date(+p[0], +p[1]-1, +p[2]);
+  var rel = ds===todayStr() ? '今天' : (ds===addDaysStr(todayStr(),1) ? '明天' : '周'+'日一二三四五六'[d.getDay()]);
+  return rel + ' · ' + (+p[1]) + '月' + (+p[2]) + '日'; }
 function toast(msg){ var t=document.getElementById('toast'); t.textContent=msg; t.style.display='block'; setTimeout(function(){t.style.display='none';},2200); }
 function esc(s){ return String(s||'').replace(/[&<>"']/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c];}); }
 
@@ -250,7 +436,95 @@ var occasion = load('mtc_occasion', '上班');
 var currentOutfit = {};
 var customOutfit = {};
 var catFilter = '全部';
-var pendingPhoto = {orig:'', anime:'', useAnime:true};
+var pendingPhoto = {orig:''};
+var editingId = '';
+var batchItems = [];
+var zhipuKey = load('mtc_zhipu_key', '');
+var chatHistory = [];
+var weekPlan = load('mtc_weekplan', null);
+var reminder = load('mtc_reminder', {on:false, time:'07:30'});
+if(!reminder || typeof reminder !== 'object') reminder = {on:false, time:'07:30'};
+if(!/^\d{2}:\d{2}$/.test(reminder.time || '')) reminder.time = '07:30';
+var reminderTimer = null;
+/* 每日温馨提醒：默认开，早上 9 点播报天气+温馨提示；未授权时不排，界面提示点开关授权 */
+var warmReminder = load('mtc_warm_reminder', null);
+if(!warmReminder || typeof warmReminder !== 'object') warmReminder = {on:true, time:'09:00'};
+if(typeof warmReminder.on !== 'boolean') warmReminder.on = true;
+if(!/^\d{2}:\d{2}$/.test(warmReminder.time || '')) warmReminder.time = '09:00';
+save('mtc_warm_reminder', warmReminder); /* 落盘，保证备份能带上 */
+var warmReminderTimer = null;
+var warmNeedsAuth = false;
+/* 天气突变提醒：默认开；未授权时不排通知，主页提示条照常显示 */
+var weatherAlert = load('mtc_weather_alert', null);
+if(!weatherAlert || typeof weatherAlert !== 'object') weatherAlert = {on:true};
+if(typeof weatherAlert.on !== 'boolean') weatherAlert.on = true;
+save('mtc_weather_alert', weatherAlert); /* 落盘，保证备份能带上 */
+var alertNeedsAuth = false;
+/* 自定义提醒：用户自己写内容+时间，每天或只一次，id 4001-4099。
+   每天的每条排未来 7 天，所以最多 14 条（14×7=98，不超 id 区间） */
+var CUSTOM_REMINDER_MAX = 14;
+var customReminders = normalizeCustomReminders(load('mtc_custom_reminders', []));
+save('mtc_custom_reminders', customReminders); /* 落盘，保证备份能带上 */
+var customNeedsAuth = false;
+/* 出门检查清单：自定义项每天出现；勾选按日期存，隔天自动重置 */
+var checklistCustom = load('mtc_checklist_custom', []);
+if(!Array.isArray(checklistCustom)) checklistCustom = [];
+checklistCustom = checklistCustom.filter(function(x){ return typeof x === 'string' && x.trim(); })
+  .map(function(x){ return x.trim().slice(0, 20); });
+save('mtc_checklist_custom', checklistCustom); /* 落盘，保证备份能带上 */
+var checklistDone = load('mtc_checklist_done', null);
+if(!checklistDone || typeof checklistDone !== 'object' || !Array.isArray(checklistDone.items))
+  checklistDone = {date: todayStr(), items: []};
+if(checklistDone.date !== todayStr()) checklistDone = {date: todayStr(), items: []};
+save('mtc_checklist_done', checklistDone);
+/* 洗护阈值：贴身类穿 2 次就该洗，上衣 3 次，下装 4 次，外套 6 次；鞋和配饰不提醒洗 */
+var WASH_AFTER = {'内搭':2,'内搭裤':2,'上衣':3,'下装':4,'外套':6};
+function washAfter(it){ return WASH_AFTER[it.cat] || Infinity; }
+function needsWash(it){ return !!it.dirty || (it.wearCount || 0) >= washAfter(it); }
+/* 旧衣服补新字段默认值；没有穿次的旧数据按日记推导（次数+最近穿的日期） */
+function normalizeWardrobe(){
+  var counts = {}, last = {};
+  diary.forEach(function(e){
+    (e.itemIds || []).forEach(function(id){
+      counts[id] = (counts[id] || 0) + 1;
+      if(e.date && (!last[id] || e.date > last[id])) last[id] = e.date;
+    });
+  });
+  wardrobe.forEach(function(it){
+    if(!it.style) it.style = '';
+    if(FITS.indexOf(it.fit) < 0) it.fit = '合身';
+    if(!(it.comfort >= 1 && it.comfort <= 5)) it.comfort = 3;
+    if(!it.occ) it.occ = [];
+    if(!(it.warmth >= 1 && it.warmth <= 3)) it.warmth = 2;
+    if(typeof it.wearCount !== 'number' || !(it.wearCount >= 0)) it.wearCount = counts[it.id] || 0;
+    if(!it.lastWorn) it.lastWorn = last[it.id] || '';
+  });
+}
+normalizeWardrobe();
+
+/* ---------- 智谱 AI ---------- */
+function zhipuChat(model, messages){
+  /* model 可传 'a|b'：免费模型拥挤时(429)自动换备选 */
+  var models = model.split('|');
+  function attempt(i){
+    return fetch('https://open.bigmodel.cn/api/paas/v4/chat/completions', {
+      method: 'POST',
+      headers: {'Content-Type':'application/json', 'Authorization':'Bearer ' + zhipuKey},
+      body: JSON.stringify({model: models[i], messages: messages})
+    }).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d){
+      var c = d.choices && d.choices[0] && d.choices[0].message && d.choices[0].message.content;
+      if(!c) throw new Error('empty');
+      return c;
+    }).catch(function(e){
+      if(i + 1 < models.length) return attempt(i + 1);
+      throw e;
+    });
+  }
+  return attempt(0);
+}
 
 function byId(id){ for(var i=0;i<wardrobe.length;i++) if(wardrobe[i].id===id) return wardrobe[i]; return null; }
 
@@ -258,10 +532,14 @@ function byId(id){ for(var i=0;i<wardrobe.length;i++) if(wardrobe[i].id===id) re
 function enterApp(){
   document.getElementById('welcome').classList.add('hide');
   document.getElementById('app').classList.remove('hide');
-  document.getElementById('greetText').textContent = '每天都要有好心情，' + userName;
+  document.getElementById('greetText').textContent = userName ? '每天都要有好心情，' + userName : '每天都要有好心情';
   var d = new Date(), wk = ['日','一','二','三','四','五','六'][d.getDay()];
   document.getElementById('dateLine').textContent = (d.getMonth()+1) + '月' + d.getDate() + '日 · 星期' + wk;
-  renderOccasions(); renderWeather(); renderWardrobe(); renderCustom(); renderDiary(); recommend(false);
+  renderOccasions(); renderWeather(); renderWardrobe(); renderCustom(); renderDiary(); renderReminderSettings(); renderWarmSettings(); renderAlertSettings(); renderWeatherAlertBar(); renderAlertSettings(); renderCustomReminders(); renderChecklist(); recommend(false);
+  scheduleReminders(); /* 每次打开 App 按最新推荐重排未来 7 天提醒 */
+  scheduleWarmReminders(false); /* 已授权才排，未授权不弹窗，界面有提示 */
+  scheduleWeatherAlerts(false); /* 突变提醒同理，重新检测未来 36 小时 */
+  scheduleCustomReminders(false); /* 自定义提醒续排未来 7 天，已授权才排 */
 }
 document.getElementById('btnEnter').onclick = function(){
   var v = document.getElementById('nameInput').value.trim();
@@ -282,10 +560,55 @@ var WCODE = {0:'晴',1:'多云',2:'多云',3:'阴',45:'雾',48:'雾',51:'毛毛�
 function fetchWeather(lat, lon, placeName){
   var url = 'https://api.open-meteo.com/v1/forecast?latitude='+lat+'&longitude='+lon+
     '&current=temperature_2m,apparent_temperature,weather_code,wind_speed_10m,precipitation'+
-    '&daily=temperature_2m_max,temperature_2m_min,precipitation_probability_max&timezone=auto&forecast_days=1';
+    '&hourly=temperature_2m,apparent_temperature,precipitation_probability,weather_code,wind_speed_10m'+
+    '&daily=temperature_2m_max,temperature_2m_min,apparent_temperature_max,apparent_temperature_min,weather_code,precipitation_probability_max,wind_speed_10m_max&timezone=auto&forecast_days=8';
   document.getElementById('weatherBox').innerHTML = '<p class="muted">正在查天气…</p>';
-  fetch(url).then(function(r){ return r.json(); }).then(function(d){
+  var delays = [2000, 5000, 10000]; /* 失败/限流自动重试最多 3 次，间隔递增 */
+  function attempt(n){
+    return fetch(url).then(function(r){
+      if(!r.ok) throw new Error('HTTP ' + r.status);
+      return r.json();
+    }).then(function(d){
+      if(!d || !d.current || !d.daily) throw new Error('bad data');
+      return d;
+    }).catch(function(e){
+      if(n < delays.length){
+        document.getElementById('weatherBox').innerHTML = '<p class="muted">天气查询中…</p>';
+        return new Promise(function(resolve){ setTimeout(resolve, delays[n]); }).then(function(){ return attempt(n + 1); });
+      }
+      throw e;
+    });
+  }
+  attempt(0).then(function(d){
+    var days = (d.daily.time || []).map(function(ds, i){
+      return {
+        date: ds,
+        tMax: Math.round(d.daily.temperature_2m_max[i]),
+        tMin: Math.round(d.daily.temperature_2m_min[i]),
+        feels: Math.round(((d.daily.apparent_temperature_max[i] != null ? d.daily.apparent_temperature_max[i] : d.daily.temperature_2m_max[i]) +
+                            (d.daily.apparent_temperature_min[i] != null ? d.daily.apparent_temperature_min[i] : d.daily.temperature_2m_min[i])) / 2),
+        code: d.daily.weather_code ? d.daily.weather_code[i] : null,
+        wind: Math.round((d.daily.wind_speed_10m_max && d.daily.wind_speed_10m_max[i]) || 0),
+        rainProb: (d.daily.precipitation_probability_max && d.daily.precipitation_probability_max[i]) || 0
+      };
+    });
+    var hourly = [];
+    if(d.hourly && d.hourly.time){
+      var lastDay = addDaysStr(todayStr(), 1); /* 只存今天+明天，够检测未来 36 小时突变 */
+      d.hourly.time.forEach(function(t, i){
+        if(t.slice(0, 10) > lastDay) return;
+        hourly.push({
+          time: t,
+          temp: Math.round(d.hourly.temperature_2m[i]),
+          feels: Math.round(d.hourly.apparent_temperature[i] != null ? d.hourly.apparent_temperature[i] : d.hourly.temperature_2m[i]),
+          rainProb: (d.hourly.precipitation_probability && d.hourly.precipitation_probability[i]) || 0,
+          code: d.hourly.weather_code ? d.hourly.weather_code[i] : null,
+          wind: Math.round((d.hourly.wind_speed_10m && d.hourly.wind_speed_10m[i]) || 0)
+        });
+      });
+    }
     weather = {
+      hourly: hourly,
       place: placeName || '当前位置',
       temp: Math.round(d.current.temperature_2m),
       feels: Math.round(d.current.apparent_temperature),
@@ -294,34 +617,88 @@ function fetchWeather(lat, lon, placeName){
       rainProb: (d.daily.precipitation_probability_max && d.daily.precipitation_probability_max[0]) || 0,
       tMax: Math.round(d.daily.temperature_2m_max[0]),
       tMin: Math.round(d.daily.temperature_2m_min[0]),
-      date: todayStr()
+      date: todayStr(),
+      days: days,
+      tomorrow: days.length > 1 ? days[1] : null
     };
     save('mtc_weather', weather);
-    renderWeather(); recommend(false);
+    weekPlan = null; save('mtc_weekplan', null); /* 天气刷新了，一周计划按新天气重排 */
+    renderWeather(); recommend(false); scheduleRemindersSoon(); scheduleWeatherAlerts(false);
   }).catch(function(){
     document.getElementById('weatherBox').innerHTML = '<p class="muted">天气没查到，检查一下网络，或者手动选城市再试。</p>';
   });
 }
 function renderWeather(){
   var box = document.getElementById('weatherBox');
-  if(!weather){ box.innerHTML = '<p class="muted">还没定位。点下面按钮，用你的位置看天气。</p>'; return; }
+  if(!weather){ box.innerHTML = '<p class="muted">还没定位。点下面按钮，用你的位置看天气。</p>'; renderWeatherAlertBar(); renderReminderPreview(); renderWarmPreview(); return; }
   var stale = weather.date !== todayStr() ? ' · 上次查询，点定位刷新' : '';
   box.innerHTML =
     '<div class="place">' + esc(weather.place) + ' · ' + (WCODE[weather.code]||'—') + '</div>' +
     '<div class="big">' + weather.temp + '<sup>°C</sup></div>' +
     '<div class="meta">体感 ' + weather.feels + '°C · 今天 ' + weather.tMin + ' ~ ' + weather.tMax + '°C<br>' +
     '降雨概率 ' + weather.rainProb + '% · 风速 ' + weather.wind + ' km/h' + esc(stale) + '</div>';
+  renderWeatherAlertBar();
+  renderReminderPreview(); renderWarmPreview(); /* 天气变了，预览按今天跟着更新 */
 }
 
 /* ---------- 推荐 ---------- */
-function targetWarmth(){
-  if(!weather) return 2;
-  var t = weather.feels;
+function targetWarmth(feels){
+  var t = (feels === undefined || feels === null) ? (weather ? weather.feels : null) : feels;
+  if(t === null) return 2;
   if(t >= 26) return 1;
   if(t >= 17) return 2;
   return 3;
 }
-function needCoat(){ return !!weather && weather.feels < 20; }
+function needCoat(feels){
+  var t = (feels === undefined || feels === null) ? (weather ? weather.feels : null) : feels;
+  return t !== null && t < 20;
+}
+/* 颜色分类：中性色百搭，亮色一套最多一件，深浅搭配拉层次 */
+function colorKind(color){
+  var c = String(color || '').trim();
+  if(!c) return 'unknown';
+  if(/红|黄|绿|蓝|粉|紫|橙|橘|金/.test(c)) return 'bright';
+  if(/黑|白|灰|米|驼|卡其|杏|奶油|燕麦|银|棕|褐|咖啡|藏青|墨/.test(c)) return 'neutral';
+  return 'unknown';
+}
+function colorTone(color){
+  var c = String(color || '').trim();
+  if(!c) return '';
+  if(/黑|深|藏|墨|咖啡|棕|褐/.test(c)) return 'dark';
+  if(/白|浅|米|杏|奶油|燕麦/.test(c)) return 'light';
+  return '';
+}
+function colorScore(item, chosen){
+  var kind = colorKind(item.color);
+  if(kind === 'unknown') return 0; /* 没填颜色不扣分 */
+  var s = 0;
+  if(kind === 'neutral') s -= 2;
+  var brightChosen = 0, hasDark = false, hasLight = false;
+  (chosen || []).forEach(function(it){
+    if(colorKind(it.color) === 'bright') brightChosen++;
+    if(colorTone(it.color) === 'dark') hasDark = true;
+    if(colorTone(it.color) === 'light') hasLight = true;
+  });
+  if(kind === 'bright' && brightChosen >= 1) s += 8; /* 亮色超过一件扣分 */
+  var tone = colorTone(item.color);
+  if(tone === 'light' && hasDark) s -= 2; /* 深浅搭配加分 */
+  if(tone === 'dark' && hasLight) s -= 2;
+  return s;
+}
+function colorWhy(outfit){
+  var items = CATS.map(function(c){ return outfit[c] ? byId(outfit[c]) : null; }).filter(Boolean);
+  var kinds = items.map(function(it){ return colorKind(it.color); });
+  var bright = kinds.filter(function(k){ return k === 'bright'; }).length;
+  var neutral = kinds.filter(function(k){ return k === 'neutral'; }).length;
+  var tones = items.map(function(it){ return colorTone(it.color); });
+  var contrast = tones.indexOf('dark') >= 0 && tones.indexOf('light') >= 0;
+  if(bright === 1 && neutral >= 1) return '颜色上只留一件亮色作点缀，其余用中性色压住，不会花';
+  if(bright === 0 && neutral >= 2 && contrast) return '颜色以中性色为主，深浅搭配拉开层次，百搭不出错';
+  if(bright === 0 && neutral >= 2) return '颜色以黑白灰等中性色为主，百搭不出错';
+  if(contrast) return '颜色深浅搭配，层次感有了';
+  if(kinds.indexOf('unknown') >= 0) return '有些衣服没填颜色，填上之后颜色搭配会更准';
+  return '颜色尽量控制在一件亮色以内，不会太花';
+}
 function yesterdayWornIds(){
   var ids = {};
   var y = new Date(); y.setDate(y.getDate()-1);
@@ -329,30 +706,128 @@ function yesterdayWornIds(){
   diary.forEach(function(e){ if(e.date===ys) (e.itemIds||[]).forEach(function(id){ ids[id]=true; }); });
   return ids;
 }
-function candidates(cat){
-  var tw = targetWarmth(), yIds = yesterdayWornIds();
+/* 风格与场合匹配：匹配加分，不匹配扣分，没填不扣 */
+function styleScore(item){
+  if(!item.style) return 0;
+  var want = OCC_STYLES[occasion] || [];
+  return want.indexOf(item.style) >= 0 ? -4 : 3;
+}
+/* 版型平衡：上宽下窄 / 上窄下宽加分，上下都宽或都紧扣分；内搭/内搭裤宽松会鼓，扣分 */
+function fitScore(item, chosen){
+  var s = 0, fit = item.fit || '合身';
+  if(item.cat === '内搭' || item.cat === '内搭裤'){
+    if(fit === '宽松') s += 3;
+    if(fit === '修身') s -= 2;
+  }
+  var topCats = ['上衣','外套'], isTop = topCats.indexOf(item.cat) >= 0, isBottom = item.cat === '下装';
+  if(isTop || isBottom){
+    (chosen || []).forEach(function(it){
+      var otherIsTop = topCats.indexOf(it.cat) >= 0, otherIsBottom = it.cat === '下装';
+      if(!((isTop && otherIsBottom) || (isBottom && otherIsTop))) return;
+      var of = it.fit || '合身';
+      if((fit === '宽松' && of === '修身') || (fit === '修身' && of === '宽松')) s -= 4;
+      else if(fit === '宽松' && of === '宽松') s += 4;
+      else if(fit === '修身' && of === '修身') s += 3;
+      else if(fit === '合身' || of === '合身') s -= 1;
+    });
+  }
+  return s;
+}
+/* 舒适度：宅家/运动权重高，其他场合轻微加分 */
+function comfortScore(item){
+  var c = (item.comfort >= 1 && item.comfort <= 5) ? item.comfort : 3;
+  var w = (occasion === '宅家' || occasion === '运动') ? 2.5 : 0.8;
+  return -(c - 3) * w;
+}
+function itemScore(item, chosen, feels, avoid){
+  var tw = targetWarmth(feels), yIds = yesterdayWornIds();
+  return Math.abs((item.warmth || 2) - tw) * 10 + (yIds[item.id] ? 5 : 0) +
+    colorScore(item, chosen) + styleScore(item) + fitScore(item, chosen) + comfortScore(item) +
+    (needsWash(item) ? 50 : 0) + /* 该洗的降权，干净的优先 */
+    (avoid && avoid[item.id] ? avoid[item.id] : 0); /* 一周计划里已排过的降权 */
+}
+function candidates(cat, chosen, feels, avoid){
+  /* 优先干净的（没标待洗、没穿够次数）；衣橱不够时才用该洗的，理由里不提 */
   var pool = wardrobe.filter(function(it){
-    if(it.cat!==cat || it.dirty) return false;
+    if(it.cat!==cat || needsWash(it)) return false;
     if(it.occ && it.occ.length && it.occ.indexOf(occasion)<0) return false;
     return true;
   });
-  if(!pool.length) pool = wardrobe.filter(function(it){ return it.cat===cat && !it.dirty; });
+  if(!pool.length) pool = wardrobe.filter(function(it){ return it.cat===cat && !needsWash(it); });
+  if(!pool.length) pool = wardrobe.filter(function(it){
+    return it.cat===cat && !(it.occ && it.occ.length && it.occ.indexOf(occasion)<0);
+  });
+  if(!pool.length) pool = wardrobe.filter(function(it){ return it.cat===cat; });
   pool.sort(function(a,b){
-    var sa = Math.abs(a.warmth-tw)*10 + (yIds[a.id]?5:0) + Math.random()*3;
-    var sb = Math.abs(b.warmth-tw)*10 + (yIds[b.id]?5:0) + Math.random()*3;
-    return sa-sb;
+    return (itemScore(a, chosen, feels, avoid) + Math.random()*3) - (itemScore(b, chosen, feels, avoid) + Math.random()*3);
   });
   return pool;
 }
-function recommend(announce){
-  var cats = ['上衣','下装','鞋'];
-  if(needCoat()) cats.push('外套');
-  if(candidates('配饰').length) cats.push('配饰');
-  currentOutfit = {};
+function feelsOf(feels){
+  return (feels === undefined || feels === null) ? (weather ? weather.feels : null) : feels;
+}
+function pickOutfit(feels, avoid){
+  var t = feelsOf(feels);
+  var cats;
+  if(t !== null && t >= 26){
+    cats = ['上衣','下装','鞋']; /* 热天不加内搭外套 */
+  } else if(t !== null && t < 17){
+    cats = ['内搭','上衣','下装','鞋']; /* 冷天分层：内搭打底 */
+    if(t < 12) cats.push('外套'); /* 很冷再加外套 */
+    else if(candidates('外套', [], feels).length && t < 14) cats.push('外套');
+  } else {
+    cats = ['上衣','下装','鞋']; /* 中等温度 */
+    if(t !== null && t <= 20 && candidates('内搭', [], feels).length) cats.splice(1, 0, '内搭'); /* 偏凉可带内搭 */
+    if(needCoat(feels)) cats.push('外套');
+  }
+  /* 内搭裤（秋裤/保暖裤/打底裤）：体感<17 带上（<12 必加，有的话），>=17 不加；没备也不报错 */
+  if(t !== null && t < 17 && candidates('内搭裤', [], feels, avoid).length) cats.push('内搭裤');
+  if(candidates('配饰', [], feels).length) cats.push('配饰');
+  /* 组合/挑选顺序：内搭→上衣→外套→内搭裤→下装→鞋→配饰 */
+  var order = ['内搭','上衣','外套','内搭裤','下装','鞋','配饰'];
+  cats.sort(function(a,b){ return order.indexOf(a) - order.indexOf(b); });
+  var outfit = {}, chosen = [];
   cats.forEach(function(cat){
-    var pool = candidates(cat);
-    if(pool.length) currentOutfit[cat] = pool[0].id;
+    var pool = candidates(cat, chosen, feels, avoid);
+    if(!pool.length) return;
+    /* 配饰是可选项：如果只剩亮色、而身上已经有一件亮色，就不加了 */
+    if(cat === '配饰' && colorKind(pool[0].color) === 'bright' &&
+       chosen.some(function(it){ return colorKind(it.color) === 'bright'; })) return;
+    outfit[cat] = pool[0].id; chosen.push(pool[0]);
   });
+  return {outfit: outfit, cats: cats};
+}
+/* 搭配理由：分层 / 风格 / 版型 / 舒适度用人话说明 */
+function outfitWhy(outfit, feels){
+  var t = feelsOf(feels), out = [];
+  var items = CATS.map(function(c){ return outfit[c] ? byId(outfit[c]) : null; }).filter(Boolean);
+  if(outfit['内搭'] && outfit['上衣']) out.push('分层穿：内搭打底贴身保暖，外面套上衣，热了脱一层就行');
+  else if(outfit['内搭']) out.push('加了内搭打底，保暖又不臃肿');
+  else if(t !== null && t >= 26) out.push('天热不分层，单层穿着透气');
+  if(outfit['内搭裤']) out.push('下身加了内搭裤，腿不冷，外面套裤子也不臃肿');
+  var want = OCC_STYLES[occasion] || [];
+  var matched = items.filter(function(it){ return it.style && want.indexOf(it.style) >= 0; });
+  if(matched.length) out.push('风格上挑了' + matched.map(function(it){ return it.style; }).filter(function(v,i,a){ return a.indexOf(v)===i; }).join('、') + '的，合「' + occasion + '」这个场合');
+  var top = outfit['上衣'] ? byId(outfit['上衣']) : (outfit['外套'] ? byId(outfit['外套']) : null);
+  var bottom = outfit['下装'] ? byId(outfit['下装']) : null;
+  if(top && bottom){
+    var tf = top.fit || '合身', bf = bottom.fit || '合身';
+    if(tf === '宽松' && bf === '修身') out.push('版型上宽下窄，利落显瘦');
+    else if(tf === '修身' && bf === '宽松') out.push('版型上窄下宽，松弛有层次');
+    else if(tf === '合身' || bf === '合身') out.push('版型一松一合，不拖沓也不紧绷');
+  }
+  var comfy = items.filter(function(it){ return (it.comfort || 3) >= 4; });
+  if(occasion === '宅家' || occasion === '运动'){
+    if(comfy.length) out.push('「' + occasion + '」优先挑了穿着舒服的，不勒不闷');
+  } else if(comfy.length >= 2){
+    out.push('这几件舒适度都不错，穿一天不累');
+  }
+  return out;
+}
+function recommend(announce){
+  var picked = pickOutfit(null);
+  var cats = picked.cats;
+  currentOutfit = picked.outfit;
   renderCollage('collage', currentOutfit, true);
   var why = [];
   if(!wardrobe.length){
@@ -361,18 +836,169 @@ function recommend(announce){
     if(weather){
       why.push('今天' + weather.place + ' ' + (WCODE[weather.code]||'') + '，体感 ' + weather.feels + '°C');
       var tw = targetWarmth();
-      why.push(tw===1 ? '天热，挑了薄的' : (tw===2 ? '不冷不热，中等厚薄正好' : '天冷，挑了厚的' + (needCoat() ? '，还加了外套' : '')));
+      why.push(tw===1 ? '天热，挑了薄的' : (tw===2 ? '不冷不热，中等厚薄正好' : '天冷，挑了厚的，分层穿更保暖'));
       if(weather.rainProb >= 50) why.push('降雨概率 ' + weather.rainProb + '%，记得带伞，鞋尽量选不怕水的');
       if(weather.wind >= 30) why.push('风挺大（' + weather.wind + ' km/h），外套别敞着');
     } else {
       why.push('还没查天气，先按中等厚薄搭的；定位后会按温度调整');
     }
-    why.push('场合是「' + occasion + '」，待洗的和昨天穿过的都避开了');
-    var missing = cats.filter(function(c){ return !currentOutfit[c]; });
+    why.push('场合是「' + occasion + '」，该洗的和昨天穿过的都避开了');
+    outfitWhy(currentOutfit, null).forEach(function(x){ why.push(x); });
+    why.push(colorWhy(currentOutfit));
+    var missing = cats.filter(function(c){ return c !== '配饰' && c !== '内搭裤' && !currentOutfit[c]; });
     if(missing.length) why.push('衣橱里还缺：' + missing.join('、') + '（干净的）');
+    if(weather && weather.feels < 12 && !currentOutfit['内搭裤'] && !candidates('内搭裤', []).length)
+      why.push('这么冷，衣橱里加条内搭裤（秋裤/保暖裤）腿会暖和很多');
   }
   document.getElementById('whyBox').textContent = why.join('。') + '。';
+  renderChecklist(); /* 天气/场合变了，清单跟着变 */
+  renderTomorrow();
+  renderWeekPlan(false);
+  scheduleRemindersSoon(); /* 天气/衣橱/场合变了，提醒内容跟着更新（防抖） */
   if(announce && wardrobe.length) toast('搭好了，不喜欢就点某件右上角换一件');
+}
+function renderTomorrow(){
+  var box = document.getElementById('tomorrowBox');
+  var whyBox = document.getElementById('tomorrowWhy');
+  if(!weather || !weather.tomorrow){
+    box.innerHTML = '<p class="muted">定位或选城市查到天气后，这里会按明天的温度提前搭一套。</p>';
+    document.getElementById('tomorrowCollage').innerHTML = '';
+    whyBox.textContent = '';
+    return;
+  }
+  var t = weather.tomorrow;
+  box.innerHTML = '<div class="place">明天 · ' + esc(weather.place) + ' · ' + (WCODE[t.code] || '—') + '</div>' +
+    '<p class="muted" style="margin:10px 0 0">' + t.tMin + ' ~ ' + t.tMax + '°C · 体感约 ' + t.feels + '°C · 降雨概率 ' + t.rainProb + '%</p>';
+  if(!wardrobe.length){
+    document.getElementById('tomorrowCollage').innerHTML = '';
+    whyBox.textContent = '衣橱还是空的，加几件衣服就能提前搭明天的了。';
+    return;
+  }
+  var picked = pickOutfit(t.feels);
+  renderCollage('tomorrowCollage', picked.outfit, false, t.feels);
+  var tw = targetWarmth(t.feels);
+  var why = [tw===1 ? '明天天热，挑了薄的' : (tw===2 ? '明天不冷不热，中等厚薄正好' : '明天天冷，挑了厚的，分层穿更保暖')];
+  outfitWhy(picked.outfit, t.feels).forEach(function(x){ why.push(x); });
+  if(t.rainProb >= 50) why.push('降雨概率 ' + t.rainProb + '%，记得带伞');
+  why.push(colorWhy(picked.outfit));
+  whyBox.textContent = why.join('。') + '。';
+}
+/* ---------- 一周穿搭计划 ---------- */
+var OUTFIT_ORDER = ['内搭','上衣','外套','内搭裤','下装','鞋','配饰'];
+function outfitNames(outfit){
+  return OUTFIT_ORDER.map(function(c){ return outfit[c] ? byId(outfit[c]) : null; })
+    .filter(Boolean).map(function(it){ return it.name; });
+}
+function dayWeatherFor(ds){
+  if(weather && weather.days){
+    for(var i = 0; i < weather.days.length; i++) if(weather.days[i].date === ds) return weather.days[i];
+  }
+  if(weather && ds === todayStr())
+    return {date: ds, tMax: weather.tMax, tMin: weather.tMin, feels: weather.feels, code: weather.code, wind: weather.wind || 0, rainProb: weather.rainProb};
+  if(weather && weather.tomorrow && ds === addDaysStr(todayStr(), 1)) return weather.tomorrow;
+  return null;
+}
+/* 已排过的衣服降权：上衣/下装优先不重复，衣橱不够时隔天再穿 */
+function avoidMap(usedCount, prevIds, extraIds){
+  var weight = {'上衣':25,'下装':25,'内搭':15,'内搭裤':15,'外套':15,'鞋':8,'配饰':12};
+  var map = {};
+  Object.keys(usedCount).forEach(function(id){
+    var it = byId(id);
+    map[id] = (map[id] || 0) + usedCount[id] * (weight[it ? it.cat : ''] || 15);
+  });
+  (prevIds || []).forEach(function(id){
+    var it = byId(id);
+    if(it && (it.cat === '上衣' || it.cat === '下装')) map[id] = (map[id] || 0) + 30; /* 昨天排过的今天尽量不穿 */
+  });
+  (extraIds || []).forEach(function(id){ map[id] = (map[id] || 0) + 60; });
+  return map;
+}
+function weekDayWhy(day, outfit){
+  var tw = targetWarmth(day.feels);
+  var parts = [tw===1 ? '天热穿薄的' : (tw===2 ? '不冷不热，中等厚薄' : '天冷穿厚的' + (outfit['内搭'] ? '，内搭打底分层' : '') + (outfit['内搭裤'] ? '，下身加内搭裤' : ''))];
+  if(day.rainProb >= 50) parts.push('降雨概率 ' + day.rainProb + '%，记得带伞');
+  parts.push(colorWhy(outfit));
+  return parts.join('，') + '。';
+}
+function planDayOutfit(day, usedCount, prevIds, extraIds){
+  var picked = pickOutfit(day.feels, avoidMap(usedCount, prevIds, extraIds));
+  return {date: day.date, outfit: picked.outfit, why: weekDayWhy(day, picked.outfit)};
+}
+function generateWeekPlan(){
+  var usedCount = {}, prevIds = [], days = [];
+  for(var i = 0; i < 7; i++){
+    var day = weather.days[i];
+    var entry = planDayOutfit(day, usedCount, prevIds, null);
+    days.push(entry);
+    prevIds = OUTFIT_ORDER.map(function(c){ return entry.outfit[c]; }).filter(Boolean);
+    prevIds.forEach(function(id){ usedCount[id] = (usedCount[id] || 0) + 1; });
+  }
+  weekPlan = {generatedDate: todayStr(), occasion: occasion, days: days};
+  save('mtc_weekplan', weekPlan);
+  return weekPlan;
+}
+function weekPlanValid(){
+  if(!weekPlan || weekPlan.generatedDate !== todayStr() || weekPlan.occasion !== occasion) return false;
+  if(!weekPlan.days || weekPlan.days.length !== 7 || weekPlan.days[0].date !== todayStr()) return false;
+  for(var i = 0; i < 7; i++){
+    var outfit = weekPlan.days[i].outfit || {};
+    for(var c in outfit){
+      if(!outfit[c]) continue;
+      var it = byId(outfit[c]);
+      if(!it) return false; /* 衣服被删了就重排 */
+      /* 排好的衣服变该洗了、且有干净的同类可换，就重排避开；没得换就保留不折腾 */
+      if(needsWash(it) && wardrobe.some(function(x){ return x.cat === c && !needsWash(x); })) return false;
+    }
+  }
+  return true;
+}
+function renderWeekPlan(force){
+  var box = document.getElementById('weekPlanBox');
+  if(!box) return;
+  if(!weather){
+    box.innerHTML = '<p class="muted">还没查天气。先定位或选城市，这里会按未来 7 天的温度提前排好一周穿什么。</p>';
+    return;
+  }
+  if(!weather.days || weather.days.length < 7){
+    box.innerHTML = '<p class="muted">现在的天气数据是旧的，只有一两天。点上面「定位看天气」或重新选城市刷新后，这里就能排一周了。</p>';
+    return;
+  }
+  if(!wardrobe.length){
+    box.innerHTML = '<p class="muted">衣橱还是空的，加几件衣服就能排一周计划了。</p>';
+    return;
+  }
+  if(force || !weekPlanValid()) generateWeekPlan();
+  box.innerHTML = weekPlan.days.map(function(entry, i){
+    var day = dayWeatherFor(entry.date) || weather.days[i];
+    var names = outfitNames(entry.outfit);
+    return '<div class="week-day"><div class="d"><span>' + esc(weekdayLabel(entry.date)) + ' · ' +
+      esc(WCODE[day.code] || '—') + ' ' + day.tMin + '~' + day.tMax + '°C · 体感约 ' + day.feels + '°C</span>' +
+      '<button data-week-swap="' + i + '">换一套</button></div>' +
+      '<div class="names">' + esc(names.length ? names.join(' + ') : '衣橱里还没合适的') + '</div>' +
+      '<div class="w">' + esc(entry.why || '') + '</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-week-swap]').forEach(function(b){
+    b.onclick = function(){ swapWeekDay(+b.getAttribute('data-week-swap')); };
+  });
+}
+function swapWeekDay(idx){
+  if(!weekPlanValid()){ renderWeekPlan(true); return; }
+  var usedCount = {}, prevIds = [];
+  weekPlan.days.forEach(function(entry, i){
+    if(i === idx) return;
+    OUTFIT_ORDER.forEach(function(c){
+      var id = entry.outfit[c];
+      if(id) usedCount[id] = (usedCount[id] || 0) + 1;
+    });
+  });
+  if(idx > 0) prevIds = OUTFIT_ORDER.map(function(c){ return weekPlan.days[idx-1].outfit[c]; }).filter(Boolean);
+  var currentIds = OUTFIT_ORDER.map(function(c){ return weekPlan.days[idx].outfit[c]; }).filter(Boolean);
+  var day = dayWeatherFor(weekPlan.days[idx].date) || weather.days[idx];
+  weekPlan.days[idx] = planDayOutfit(day, usedCount, prevIds, currentIds);
+  save('mtc_weekplan', weekPlan);
+  renderWeekPlan(false);
+  scheduleRemindersSoon();
+  toast('这一天换了一套');
 }
 function slotHTML(cat, item, withSwap){
   var pic = item && item.img
@@ -383,8 +1009,10 @@ function slotHTML(cat, item, withSwap){
   return '<div class="slot"><div class="pic">' + pic + '</div>' + swap +
     '<div class="cap"><span class="cat">' + cat + '</span><span class="nm">' + nm + '</span></div></div>';
 }
-function renderCollage(elId, outfit, withSwap){
-  var cats = CATS.filter(function(c){ return outfit[c] || ['上衣','下装','鞋'].indexOf(c)>=0 || (c==='外套' && needCoat()); });
+function renderCollage(elId, outfit, withSwap, feels){
+  var t = feelsOf(feels);
+  var cats = OUTFIT_ORDER.filter(function(c){ return outfit[c] || ['上衣','下装','鞋'].indexOf(c)>=0 ||
+    (c==='内搭' && t !== null && t < 17) || (c==='外套' && needCoat(feels)); });
   document.getElementById(elId).innerHTML = cats.map(function(cat){
     return slotHTML(cat, outfit[cat] ? byId(outfit[cat]) : null, withSwap);
   }).join('');
@@ -392,7 +1020,9 @@ function renderCollage(elId, outfit, withSwap){
     document.querySelectorAll('#' + elId + ' [data-swap]').forEach(function(btn){
       btn.onclick = function(){
         var cat = btn.getAttribute('data-swap');
-        var pool = candidates(cat).filter(function(it){ return it.id !== currentOutfit[cat]; });
+        var others = CATS.filter(function(c){ return c !== cat && currentOutfit[c]; })
+          .map(function(c){ return byId(currentOutfit[c]); }).filter(Boolean);
+        var pool = candidates(cat, others).filter(function(it){ return it.id !== currentOutfit[cat]; });
         if(!pool.length){ toast('衣橱里没有别的可换了'); return; }
         currentOutfit[cat] = pool[Math.floor(Math.random()*Math.min(pool.length,3))].id;
         renderCollage('collage', currentOutfit, true);
@@ -400,22 +1030,199 @@ function renderCollage(elId, outfit, withSwap){
     });
   }
 }
+
+/* ---------- 出门检查清单 ---------- */
+/* 清单生成核心：day 是某天天气（code/feels/rainProb/wind），主页传今天、出门提醒传那天；
+   alwaysKeys 时手机钥匙都算上（出门提醒），主页保持原样（宅家不列手机、钥匙只在上班时列） */
+function checklistCore(day, alwaysKeys){
+  var items = [], seen = {};
+  function add(name, why, kind){ if(!seen[name]){ seen[name] = true; items.push({name:name, why:why || '', custom:false, kind:kind || 'basic'}); } }
+  if(alwaysKeys || occasion !== '宅家') add('手机', '');
+  if(alwaysKeys) add('钥匙', '');
+  var code = day ? day.code : null;
+  var isRain = code !== null && ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95);
+  var isSnow = code !== null && ((code >= 71 && code <= 77) || code === 85 || code === 86);
+  if(day && (isRain || day.rainProb >= 40)) add('雨伞', '降雨概率 ' + day.rainProb + '%', 'weather');
+  if(isSnow) add('防滑鞋', '下雪路滑', 'weather');
+  if(day){
+    if(day.feels < 5){ add('厚外套', '体感 ' + day.feels + '°C', 'weather'); add('围巾手套', '别冻着', 'weather'); }
+    else if(day.feels < 12) add('外套', '体感 ' + day.feels + '°C', 'weather');
+    if(day.wind >= 30) add('帽子', '风大 ' + day.wind + ' km/h', 'weather');
+    if(day.feels >= 28){ add('水杯', '天热多喝水', 'weather'); add('防晒', '别晒着', 'weather'); }
+    else if(day.feels >= 24) add('水杯', '天热多喝水', 'weather');
+  }
+  if(occasion === '正式场合'){ add('证件', '正式场合'); add('纸巾', ''); }
+  else if(occasion === '上班'){ add('钥匙', ''); add('纸巾', ''); }
+  else if(occasion === '运动'){ add('水杯', '运动补水'); add('毛巾', ''); }
+  else if(occasion === '出游'){ add('充电宝', '出游'); add('纸巾', ''); }
+  else if(occasion === '约会'){ add('纸巾', ''); }
+  return items;
+}
+function autoChecklistItems(){
+  return checklistCore(weather, false);
+}
+/* 某天的完整出门清单：自动项（手机钥匙打底）+ 用户自己添加的，去重 */
+function checklistItemsForDay(day){
+  var items = checklistCore(day, true);
+  checklistCustom.forEach(function(name){
+    var hit = null;
+    items.forEach(function(x){ if(x.name === name) hit = x; });
+    if(hit) hit.custom = true;
+    else items.push({name:name, why:'自己加的', custom:true, kind:'basic'});
+  });
+  return items;
+}
+function checklistItems(){
+  var items = autoChecklistItems();
+  checklistCustom.forEach(function(name){
+    var hit = null;
+    items.forEach(function(x){ if(x.name === name) hit = x; });
+    if(hit) hit.custom = true; /* 和自动项重名：只出现一次，但能删 */
+    else items.push({name:name, why:'自己加的', custom:true});
+  });
+  return items;
+}
+function ensureChecklistToday(){
+  if(checklistDone.date !== todayStr()){
+    checklistDone = {date: todayStr(), items: []}; /* 隔天自动重置未勾 */
+    save('mtc_checklist_done', checklistDone);
+  }
+}
+function renderChecklist(){
+  var box = document.getElementById('checklistBox');
+  if(!box) return;
+  ensureChecklistToday();
+  var items = checklistItems();
+  if(!items.length){
+    box.innerHTML = '<p class="muted">今天宅家，没什么要带的。想带什么在下面自己加。</p>';
+    return;
+  }
+  var doneCount = 0;
+  box.innerHTML = items.map(function(x){
+    var done = checklistDone.items.indexOf(x.name) >= 0;
+    if(done) doneCount++;
+    return '<div class="check-row' + (done ? ' done' : '') + '">' +
+      '<button class="check-box" data-check="' + esc(x.name) + '" aria-label="勾选' + esc(x.name) + '">' + (done ? '✓' : '') + '</button>' +
+      '<span class="check-name">' + esc(x.name) + '</span>' +
+      (x.why ? '<span class="check-why">' + esc(x.why) + '</span>' : '') +
+      (x.custom ? '<button class="check-del" data-del-check="' + esc(x.name) + '">删除</button>' : '') +
+      '</div>';
+  }).join('') + (doneCount === items.length
+    ? '<p class="check-alldone">都带齐了，出门吧。</p>'
+    : '<p class="muted" style="margin-top:14px">带好一样勾一样，还差 ' + (items.length - doneCount) + ' 样。</p>');
+  box.querySelectorAll('[data-check]').forEach(function(b){
+    b.onclick = function(){ toggleCheck(b.getAttribute('data-check')); };
+  });
+  box.querySelectorAll('[data-del-check]').forEach(function(b){
+    b.onclick = function(){ deleteCustomCheck(b.getAttribute('data-del-check')); };
+  });
+}
+function toggleCheck(name){
+  ensureChecklistToday();
+  var i = checklistDone.items.indexOf(name);
+  if(i >= 0) checklistDone.items.splice(i, 1);
+  else checklistDone.items.push(name);
+  save('mtc_checklist_done', checklistDone);
+  renderChecklist();
+}
+function addCustomCheck(name){
+  name = String(name || '').trim().slice(0, 20);
+  if(!name){ toast('先写上要带什么'); return false; }
+  if(checklistCustom.indexOf(name) >= 0){ toast('「' + name + '」已经在清单里了'); return false; }
+  checklistCustom.push(name);
+  save('mtc_checklist_custom', checklistCustom);
+  renderChecklist();
+  scheduleRemindersSoon(); /* 出门提醒文案跟着带上新加的 */
+  toast('加上了，以后每天都提醒你带「' + name + '」');
+  return true;
+}
+function deleteCustomCheck(name){
+  checklistCustom = checklistCustom.filter(function(x){ return x !== name; });
+  save('mtc_checklist_custom', checklistCustom);
+  ensureChecklistToday();
+  checklistDone.items = checklistDone.items.filter(function(x){ return x !== name; });
+  save('mtc_checklist_done', checklistDone);
+  renderChecklist();
+  scheduleRemindersSoon(); /* 出门提醒文案里也去掉 */
+  toast('「' + name + '」删掉了，以后不提醒了');
+}
+
 function wearOutfit(outfit, source){
   var ids = CATS.map(function(c){ return outfit[c]; }).filter(Boolean);
   if(!ids.length){ toast('还没搭好呢'); return; }
   var names = ids.map(function(id){ var it=byId(id); return it ? it.name : ''; }).filter(Boolean);
+  /* 今天已经记过就先把旧那套的穿次退回去，换一套记不会重复计数 */
+  diary.filter(function(e){ return e.date === todayStr(); }).forEach(function(e){
+    (e.itemIds || []).forEach(function(id){
+      var it = byId(id);
+      if(it) it.wearCount = Math.max(0, (it.wearCount || 0) - 1);
+    });
+  });
   diary = diary.filter(function(e){ return e.date !== todayStr(); });
   diary.unshift({date: todayStr(), itemIds: ids, names: names, occasion: occasion, source: source,
     weather: weather ? (weather.place + ' ' + weather.temp + '°C ' + (WCODE[weather.code]||'')) : ''});
   save('mtc_diary', diary);
-  ids.forEach(function(id){ var it=byId(id); if(it) it.dirty = true; });
+  var due = [];
+  ids.forEach(function(id){
+    var it = byId(id);
+    if(!it) return;
+    it.wearCount = (it.wearCount || 0) + 1;
+    it.lastWorn = todayStr();
+    if(needsWash(it) && it.cat !== '鞋' && it.cat !== '配饰') due.push(it.name);
+  });
   save('mtc_wardrobe', wardrobe);
-  renderWardrobe(); renderDiary();
-  toast('记好了，今天就穿这套。这几件已标待洗');
+  renderWardrobe(); renderDiary(); recommend(false);
+  toast(due.length
+    ? '记好了，今天就穿这套。' + due.join('、') + '穿够次数了，洗完去衣橱点「已清洗」'
+    : '记好了，今天就穿这套，穿次记上了');
+}
+/* 已清洗：取消待洗 + 穿次清零，洗护列表和推荐立刻刷新 */
+function markWashed(id){
+  var it = byId(id);
+  if(!it) return;
+  it.dirty = false;
+  it.wearCount = 0;
+  save('mtc_wardrobe', wardrobe);
+  renderWardrobe(); renderCustom(); recommend(false);
+  toast(it.name + '已清洗，次数清零了');
+}
+function daysSince(ds){
+  if(!ds) return null;
+  var p = ds.split('-'), then = new Date(+p[0], +p[1]-1, +p[2]), now = new Date();
+  var today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+  return Math.round((today - then) / 86400000);
+}
+function renderLaundry(){
+  var box = document.getElementById('laundryBox');
+  if(!box) return;
+  var due = wardrobe.filter(function(it){ return needsWash(it) && it.cat !== '鞋' && it.cat !== '配饰'; });
+  var stale = wardrobe.map(function(it){ return {it: it, days: daysSince(it.lastWorn)}; })
+    .filter(function(x){ return x.days !== null && x.days >= 30; })
+    .sort(function(a,b){ return b.days - a.days; });
+  var html = '';
+  if(due.length){
+    html += due.map(function(it){
+      var meta = it.cat + ' · 穿了 ' + (it.wearCount || 0) + ' 次' + (it.dirty ? ' · 已标待洗' : ' · 该洗了');
+      return '<div class="laundry-row"><div><div>' + esc(it.name) + '</div><div class="meta">' + esc(meta) + '</div></div>' +
+        '<button data-washed="' + it.id + '">已清洗</button></div>';
+    }).join('');
+  } else {
+    html += '<p class="muted">没有该洗的衣服，都干干净净的。贴身的穿 2 次、上衣 3 次、下装 4 次、外套 6 次会提醒你洗。</p>';
+  }
+  if(stale.length){
+    html += '<label style="margin-top:24px">好久没穿</label>' + stale.map(function(x){
+      return '<div class="stat-row"><span>' + esc(x.it.name) + '</span><span class="n">' + x.it.cat + ' · ' + x.days + ' 天没穿</span></div>';
+    }).join('');
+  }
+  box.innerHTML = html;
+  box.querySelectorAll('[data-washed]').forEach(function(b){
+    b.onclick = function(){ markWashed(b.getAttribute('data-washed')); };
+  });
 }
 
 /* ---------- 衣橱 ---------- */
 function renderWardrobe(){
+  renderLaundry();
   document.getElementById('wardCount').textContent = wardrobe.length ? wardrobe.length + ' 件' : '';
   var filters = ['全部'].concat(CATS);
   document.getElementById('catFilter').innerHTML = filters.map(function(c){
@@ -431,8 +1238,11 @@ function renderWardrobe(){
     return '<div class="item"><div class="pic">' + pic + '</div>' +
       '<div class="nm">' + esc(it.name) + '</div>' +
       '<div class="tag">' + it.cat + (it.color ? ' · ' + esc(it.color) : '') + ' · ' + warm +
-      (it.dirty ? ' · <span class="dirty">待洗</span>' : '') + '</div>' +
-      '<div class="ops"><button data-wash="' + it.id + '">' + (it.dirty ? '洗好了' : '标待洗') + '</button>' +
+      (it.style ? ' · ' + esc(it.style) : '') + ' · ' + esc(it.fit || '合身') +
+      ((it.wearCount || 0) > 0 ? ' · 穿了' + it.wearCount + '次' : '') +
+      (needsWash(it) ? ' · <span class="dirty">' + (it.dirty ? '待洗' : '该洗了') + '</span>' : '') + '</div>' +
+      '<div class="ops"><button data-edit="' + it.id + '">编辑</button>' +
+      '<button data-wash="' + it.id + '">' + (needsWash(it) ? '已清洗' : '标待洗') + '</button>' +
       '<button data-del="' + it.id + '">删除</button></div></div>';
   }).join('');
   document.getElementById('wardEmpty').classList.toggle('hide', list.length > 0);
@@ -442,46 +1252,20 @@ function renderWardrobe(){
       save('mtc_wardrobe', wardrobe); renderWardrobe(); renderCustom(); recommend(false);
     };
   });
+  document.querySelectorAll('[data-edit]').forEach(function(b){
+    b.onclick = function(){ startEdit(b.getAttribute('data-edit')); };
+  });
   document.querySelectorAll('[data-wash]').forEach(function(b){
     b.onclick = function(){
       var it = byId(b.getAttribute('data-wash'));
-      if(it){ it.dirty = !it.dirty; save('mtc_wardrobe', wardrobe); renderWardrobe(); }
+      if(!it) return;
+      if(needsWash(it)){ markWashed(it.id); }
+      else { it.dirty = true; save('mtc_wardrobe', wardrobe); renderWardrobe(); recommend(false); toast(it.name + '标成待洗了'); }
     };
   });
 }
 
-/* 拍照转动画风：色块化 + 提饱和 + 描边，纯 canvas 本地处理 */
-function cartoonize(img){
-  var max = 640;
-  var scale = Math.min(1, max / Math.max(img.width, img.height));
-  var w = Math.round(img.width*scale), h = Math.round(img.height*scale);
-  var cv = document.createElement('canvas'); cv.width=w; cv.height=h;
-  var ctx = cv.getContext('2d');
-  ctx.drawImage(img, 0, 0, w, h);
-  var data = ctx.getImageData(0,0,w,h), px = data.data;
-  var levels = 5;
-  for(var i=0;i<px.length;i+=4){
-    var r=px[i], g=px[i+1], b=px[i+2];
-    var avg = (r+g+b)/3, sat = 1.45;
-    r = avg + (r-avg)*sat; g = avg + (g-avg)*sat; b = avg + (b-avg)*sat;
-    px[i]   = Math.round(Math.round(r/255*(levels-1))/(levels-1)*255);
-    px[i+1] = Math.round(Math.round(g/255*(levels-1))/(levels-1)*255);
-    px[i+2] = Math.round(Math.round(b/255*(levels-1))/(levels-1)*255);
-  }
-  ctx.putImageData(data,0,0);
-  var src = ctx.getImageData(0,0,w,h).data;
-  var edge = ctx.createImageData(w,h), ep = edge.data;
-  function gray(x,y){ var j=(y*w+x)*4; return (src[j]+src[j+1]+src[j+2])/3; }
-  for(var y=1;y<h-1;y++) for(var x=1;x<w-1;x++){
-    var d = Math.abs(gray(x+1,y)-gray(x-1,y)) + Math.abs(gray(x,y+1)-gray(x,y-1));
-    var k = (y*w+x)*4;
-    if(d > 90){ ep[k]=40; ep[k+1]=30; ep[k+2]=50; ep[k+3]=Math.min(200,(d-90)*2); }
-  }
-  var ecv = document.createElement('canvas'); ecv.width=w; ecv.height=h;
-  ecv.getContext('2d').putImageData(edge,0,0);
-  ctx.drawImage(ecv,0,0);
-  return cv.toDataURL('image/jpeg', 0.85);
-}
+/* 拍照只存原图（压缩尺寸防存储爆） */
 function shrinkOriginal(img){
   var max = 640, scale = Math.min(1, max/Math.max(img.width,img.height));
   var cv = document.createElement('canvas');
@@ -496,7 +1280,7 @@ function renderCustom(){
   document.getElementById('customPickers').innerHTML = CATS.map(function(cat){
     var opts = wardrobe.filter(function(it){ return it.cat===cat; }).map(function(it){
       return '<option value="' + it.id + '"' + (customOutfit[cat]===it.id ? ' selected' : '') + '>' +
-        esc(it.name) + (it.dirty ? '（待洗）' : '') + '</option>';
+        esc(it.name) + (needsWash(it) ? '（该洗了）' : '') + '</option>';
     }).join('');
     return '<label>' + cat + '</label><select data-pick="' + cat + '"><option value="">不选</option>' + opts + '</select>';
   }).join('');
@@ -522,7 +1306,38 @@ function renderCustom(){
 }
 
 /* ---------- 日记 ---------- */
+function renderStats(){
+  var box = document.getElementById('statsBox');
+  var counts = {}, names = {};
+  diary.forEach(function(e){
+    (e.itemIds || []).forEach(function(id, i){
+      counts[id] = (counts[id] || 0) + 1;
+      var it = byId(id);
+      names[id] = it ? it.name : ((e.names || [])[i] || '已删除的衣服');
+    });
+  });
+  var ranked = Object.keys(counts).map(function(id){ return {id:id, name:names[id], n:counts[id]}; })
+    .sort(function(a,b){ return b.n - a.n; });
+  var never = wardrobe.filter(function(it){ return !counts[it.id]; });
+  var html = '';
+  if(ranked.length){
+    html += '<label>穿得最多的</label>' + ranked.map(function(r){
+      return '<div class="stat-row"><span>' + esc(r.name) + '</span><span class="n">穿过 ' + r.n + ' 次</span></div>';
+    }).join('');
+  } else {
+    html += '<p class="muted">还没有穿搭记录，记几次日记这里就有排行了。</p>';
+  }
+  if(never.length){
+    html += '<label style="margin-top:24px">从没穿过的</label>' + never.map(function(it){
+      return '<div class="stat-row"><span>' + esc(it.name) + '</span><span class="n">' + it.cat + (it.color ? ' · ' + esc(it.color) : '') + '</span></div>';
+    }).join('');
+  } else if(wardrobe.length){
+    html += '<p class="muted" style="margin-top:20px">衣橱里的衣服都穿过啦，没有闲置的。</p>';
+  }
+  box.innerHTML = html;
+}
 function renderDiary(){
+  renderStats();
   var box = document.getElementById('diaryList');
   if(!diary.length){ box.innerHTML = '<p class="muted">还没有记录。在今日推荐里点「就穿这套，记日记」就会记到这里。</p>'; return; }
   box.innerHTML = diary.map(function(e){
@@ -530,6 +1345,801 @@ function renderDiary(){
       (e.occasion ? ' · ' + esc(e.occasion) : '') + (e.weather ? ' · ' + esc(e.weather) : '') +
       '</div>' + esc((e.names||[]).join(' + ')) + '</div>';
   }).join('');
+}
+
+/* ---------- 问搭配聊天 ---------- */
+function addMsg(role, text){
+  var log = document.getElementById('chatLog');
+  var div = document.createElement('div');
+  div.className = 'msg ' + (role === 'user' ? 'me' : 'ai');
+  div.textContent = text;
+  log.appendChild(div);
+  return div;
+}
+function renderChatIntro(){
+  var log = document.getElementById('chatLog');
+  if(log.children.length) return;
+  if(!zhipuKey){
+    addMsg('ai', '还没填智谱 API Key。先在上面设置里填好 Key，我就能结合你的衣橱和今天天气帮你想搭配了。');
+  } else {
+    addMsg('ai', '你好' + (userName ? '，' + userName : '') + '。想问搭配就直接说，比如「明天约会穿什么」或者「这件红毛衣配什么裤子」，我会看着你的衣橱和天气回答。');
+  }
+}
+function chatContext(){
+  var warm = {1:'薄',2:'中等',3:'厚'};
+  var lines = wardrobe.map(function(it){
+    return '- ' + it.name + '（' + it.cat + (it.color ? '，' + it.color : '') + '，' + (warm[it.warmth] || '中等') +
+      (it.style ? '，' + it.style + '风' : '') + '，' + (it.fit || '合身') + '版型，舒适度' + (it.comfort || 3) + '/5' +
+      (it.occ && it.occ.length ? '，适合' + it.occ.join('/') : '') + (needsWash(it) ? '，该洗了不要推' : '') + '）';
+  });
+  var w = weather ? (weather.place + '，' + (WCODE[weather.code] || '') + '，' + weather.temp + '°C，体感 ' + weather.feels +
+    '°C，今天 ' + weather.tMin + '~' + weather.tMax + '°C，降雨概率 ' + weather.rainProb + '%') : '还没查天气';
+  if(weather && weather.tomorrow){
+    var t = weather.tomorrow;
+    w += '；明天 ' + (WCODE[t.code] || '') + '，' + t.tMin + '~' + t.tMax + '°C，体感约 ' + t.feels + '°C，降雨概率 ' + t.rainProb + '%';
+  }
+  return '你是一个穿搭顾问，说话简短实在，用中文回答。' +
+    '用户叫' + (userName || '朋友') + '，当前选择的场合是「' + occasion + '」。天气：' + w + '。' +
+    (lines.length ? '用户衣橱里有这些衣服：\n' + lines.join('\n') +
+      '\n给搭配建议时优先从衣橱里挑具体的衣服（待洗的不要推），综合考虑温度分层（冷天内搭打底、内搭裤保暖腿）、颜色、风格与场合、版型松紧平衡（上宽下窄或上窄下宽）、舒适度，说清为什么这么搭；衣橱里没有合适的就直说缺什么。'
+      : '用户衣橱还是空的，先提醒他去衣橱页加衣服，再给通用建议。');
+}
+function sendChat(){
+  var input = document.getElementById('chatInput');
+  var text = input.value.trim();
+  if(!text) return;
+  if(!zhipuKey){ toast('先在上面设置里填智谱 API Key'); return; }
+  input.value = '';
+  addMsg('user', text);
+  chatHistory.push({role:'user', content:text});
+  var pending = addMsg('ai', '想一想…');
+  var messages = [{role:'system', content:chatContext()}].concat(chatHistory.slice(-10));
+  zhipuChat('glm-4.7-flash|glm-4-flash-250414', messages).then(function(reply){
+    pending.textContent = reply;
+    chatHistory.push({role:'assistant', content:reply});
+  }).catch(function(){
+    pending.textContent = '没连上智谱，检查一下网络和 Key 对不对，再发一次试试。';
+    chatHistory.pop();
+  });
+}
+
+
+/* ---------- 提醒文案：说人话，温暖一点 ---------- */
+function cleanItemName(name){
+  return String(name || '').replace(/^示例[-－—]\s*/, '');
+}
+function tempWords(n){
+  n = Math.round(n);
+  if(n < 0) return '零下' + Math.abs(n) + '度';
+  if(n === 0) return '零度';
+  return n + '度';
+}
+function greetTitle(timeStr, ds){
+  var h = timeStr ? +String(timeStr).split(':')[0] : 9;
+  var hello = h < 11 ? '早上好呀' : h < 14 ? '中午好呀' : h < 18 ? '下午好呀' : '晚上好呀';
+  var seed = 0, str = ds || '';
+  for(var i = 0; i < str.length; i++) seed += str.charCodeAt(i) * (i + 1);
+  if(seed % 3 === 2 && h < 11) hello = '新的一天开始啦';
+  return userName ? hello + '，' + userName : hello;
+}
+function weatherWords(day, when){
+  var condMap = {0:'是个大晴天',1:'多云',2:'多云',3:'是阴天',45:'有雾',48:'有雾',
+    51:'有毛毛雨',53:'有毛毛雨',55:'有毛毛雨',56:'有冻雨',57:'有冻雨',
+    61:'有小雨',63:'有中雨',65:'有大雨',66:'有冻雨',67:'有冻雨',
+    71:'有小雪',73:'有中雪',75:'有大雪',77:'会飘雪粒',80:'有阵雨',81:'有阵雨',82:'有暴雨',
+    85:'有阵雪',86:'有阵雪',95:'有雷阵雨',96:'有雷阵雨',99:'有雷阵雨'};
+  var cond = condMap[day.code] || '天气还不错';
+  var feels = day.feels;
+  var feelWords = feels <= 0 ? '，就是挺冷的' : feels < 10 ? '，有点冷' :
+    feels < 17 ? '，有点凉' : feels < 26 ? '，不冷不热刚刚好' :
+    feels < 30 ? '，有点热' : '，热得很';
+  var range = '';
+  if(day.tMin != null && day.tMax != null)
+    range = '，' + tempWords(day.tMin) + '到' + tempWords(day.tMax);
+  else if(feels != null)
+    range = '，体感差不多' + tempWords(feels);
+  return when + cond + feelWords + range;
+}
+function outfitSentence(outfit, feels){
+  if(!outfit) return '';
+  function nameOf(cat){
+    var it = outfit[cat] ? byId(outfit[cat]) : null;
+    return it ? cleanItemName(it.name) : '';
+  }
+  var inner = nameOf('内搭'), innerBottom = nameOf('内搭裤'),
+      top = nameOf('上衣'), outer = nameOf('外套'),
+      bottom = nameOf('下装'), shoes = nameOf('鞋'), acc = nameOf('配饰');
+  var parts = [];
+  if(inner && innerBottom) parts.push('里面穿' + inner + '和' + innerBottom);
+  else if(inner) parts.push('里面穿' + inner);
+  else if(innerBottom) parts.push('里面穿' + innerBottom);
+  if(top && outer) parts.push('外面套' + top + '和' + outer);
+  else if(top) parts.push('上身穿' + top);
+  else if(outer) parts.push('外面披上' + outer);
+  if(bottom && shoes) parts.push('下身' + bottom + '配' + shoes);
+  else if(bottom) parts.push('下身穿' + bottom);
+  else if(shoes) parts.push('脚上穿' + shoes);
+  if(acc){
+    var verb = /围巾|围脖/.test(acc) ? '围上' : /帽/.test(acc) ? '戴上' :
+      /包/.test(acc) ? '背上' : /手套/.test(acc) ? '戴上' : '配上';
+    parts.push('再' + verb + acc);
+  }
+  if(!parts.length) return '';
+  var tail = feels != null && feels < 10 ? '，暖暖和和的' :
+    feels != null && feels >= 26 ? '，清清爽爽的' : '';
+  return '给你搭好了：' + parts.join('，') + tail + '。';
+}
+
+/* ---------- 出门提醒（Capacitor 本地通知） ---------- */
+function notifPlugin(){
+  return (window.Capacitor && window.Capacitor.Plugins && window.Capacitor.Plugins.LocalNotifications) || null;
+}
+function reminderHint(msg){
+  var el = document.getElementById('reminderHint');
+  if(el) el.textContent = msg;
+}
+/* 预览始终按今天展示：哪怕今天的提醒时间已过、实际通知排到明天，
+   预览也用今天的天气/清单/穿搭，写「今天」不写「明天」。排程逻辑不变。 */
+function reminderPreviewText(){
+  return reminderTitle() + '。' + reminderBodyFor(todayStr());
+}
+function warmPreviewText(){
+  return greetTitle(warmReminder.time, todayStr()) + '。' + warmBodyFor(todayStr());
+}
+function renderReminderPreview(){
+  var el = document.getElementById('reminderPreview');
+  if(el) el.innerHTML = '<div class="when">今天 ' + esc(reminder.time) + ' 会这样提醒你</div>' +
+    '<div class="text">' + esc(reminderPreviewText()) + '</div>';
+}
+function renderWarmPreview(){
+  var el = document.getElementById('warmPreview');
+  if(el) el.innerHTML = '<div class="when">今天 ' + esc(warmReminder.time) + ' 会这样提醒你</div>' +
+    '<div class="text">' + esc(warmPreviewText()) + '</div>';
+}
+function renderReminderSettings(){
+  renderReminderPreview();
+  var btn = document.getElementById('btnReminderToggle');
+  var timeInput = document.getElementById('reminderTime');
+  if(btn){ btn.textContent = reminder.on ? '开' : '关'; btn.classList.toggle('on', !!reminder.on); }
+  if(timeInput) timeInput.value = reminder.time;
+  if(!notifPlugin()){
+    reminderHint('出门前喊你一声，手机钥匙别落下。网页版先帮你存好设置，装到手机上就能真正提醒啦。');
+  } else if(reminder.on){
+    reminderHint('已经打开啦，每天 ' + reminder.time + ' 出门前喊你一声，手机钥匙别落下，天气不好还会提醒你带伞带外套。');
+  } else {
+    reminderHint('出门前喊你一声，手机钥匙别落下，天气不好还会提醒你带伞带外套。');
+  }
+}
+/* 某天推荐那套：一周计划里有就用计划的，没有现搭一套避开已排的 */
+function outfitForDate(ds, day){
+  if(!day || !wardrobe.length) return null;
+  if(weekPlanValid()){
+    for(var i = 0; i < weekPlan.days.length; i++)
+      if(weekPlan.days[i].date === ds) return weekPlan.days[i].outfit;
+  }
+  var usedCount = {};
+  if(weekPlanValid()) weekPlan.days.forEach(function(entry){
+    OUTFIT_ORDER.forEach(function(c){ var id = entry.outfit[c]; if(id) usedCount[id] = (usedCount[id] || 0) + 1; });
+  });
+  return pickOutfit(day.feels, avoidMap(usedCount, [], null)).outfit;
+}
+/* 出门提醒只管带齐东西：清单为准，最多一句天气原因，不播报温度、不罗列穿搭
+   （天气和穿搭是 9 点温馨提醒的事，两个别重复） */
+function reminderTitle(){
+  return userName ? userName + '，出门前看一眼' : '出门前看一眼';
+}
+function reminderBodyFor(ds){
+  var day = dayWeatherFor(ds);
+  var items = checklistItemsForDay(day);
+  var basics = items.filter(function(x){ return x.kind !== 'weather'; }).map(function(x){ return x.name; });
+  var weatherItems = items.filter(function(x){ return x.kind === 'weather'; }).map(function(x){ return x.name; });
+  var body = basics.join('、') + '带好了吗？';
+  if(day && weatherItems.length){
+    var code = day.code;
+    var isRain = code !== null && ((code >= 51 && code <= 67) || (code >= 80 && code <= 82) || code >= 95);
+    var isSnow = code !== null && ((code >= 71 && code <= 77) || code === 85 || code === 86);
+    var reason = isSnow ? '今天下雪，路上滑' :
+      (isRain || day.rainProb >= 40) ? '今天怕是要下雨' :
+      day.feels < 5 ? '今天外面冷' :
+      day.feels < 12 ? '今天有点凉' :
+      day.wind >= 30 ? '今天风大' :
+      day.feels >= 28 ? '今天热得很' :
+      day.feels >= 24 ? '今天有点热' : '';
+    var wear = weatherItems.filter(function(n){ return n === '围巾手套' || n === '帽子'; });
+    var carry = weatherItems.filter(function(n){ return wear.indexOf(n) < 0; });
+    var extras = [];
+    if(wear.length) extras.push(wear.join('、') + '也戴上');
+    if(carry.length) extras.push(carry.join('、') + '也别落下');
+    body += (reason ? reason + '，' : '') + extras.join('，') + '。';
+  }
+  return body + '都带齐了再出门，路上慢点。';
+}
+function buildReminderNotifications(){
+  var parts = reminder.time.split(':'), hh = +parts[0], mm = +parts[1];
+  var now = new Date(), list = [];
+  for(var offset = 0; offset < 8 && list.length < 7; offset++){
+    var at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
+    if(at <= now) continue; /* 今天的时间过了就从明天排起 */
+    list.push({
+      id: 1001 + list.length,
+      title: reminderTitle(),
+      body: reminderBodyFor(dateStrOf(at)),
+      schedule: {at: at, allowWhileIdle: true}
+    });
+  }
+  return list;
+}
+function cancelNotifRange(lo, hi){
+  var plugin = notifPlugin();
+  if(!plugin) return Promise.resolve(false);
+  return plugin.getPending().then(function(res){
+    var mine = (res.notifications || []).filter(function(n){ return n.id >= lo && n.id <= hi; });
+    if(!mine.length) return true;
+    return plugin.cancel({notifications: mine.map(function(n){ return {id: n.id}; })}).then(function(){ return true; });
+  }).catch(function(){ return false; });
+}
+function cancelReminders(){ return cancelNotifRange(1001, 1007); }
+function cancelWarmReminders(){ return cancelNotifRange(2001, 2007); }
+function cancelWeatherAlerts(){ return cancelNotifRange(3001, 3010); }
+/* 取消旧的，按最新天气/衣橱重排未来 7 天，保证内容不过期 */
+function scheduleReminders(){
+  if(!reminder.on) return Promise.resolve(false);
+  var plugin = notifPlugin();
+  if(!plugin){ renderReminderSettings(); return Promise.resolve(false); } /* 网页预览降级，不报错 */
+  return plugin.requestPermissions().then(function(res){
+    if(res && res.display !== 'granted'){
+      reminderHint('通知权限还没打开，我喊不到你啦。去手机「设置」里把这个 App 的通知打开，再回来开开关就好。');
+      toast('通知权限没打开，提醒还没生效');
+      return false;
+    }
+    return cancelReminders().then(function(){
+      return plugin.schedule({notifications: buildReminderNotifications()});
+    }).then(function(){
+      renderReminderSettings();
+      return true;
+    });
+  }).catch(function(){
+    reminderHint('提醒没排上，检查一下通知权限，再开关一次试试。');
+    return false;
+  });
+}
+function scheduleRemindersSoon(){
+  if(!notifPlugin()) return;
+  if(reminder.on){
+    if(reminderTimer) clearTimeout(reminderTimer);
+    reminderTimer = setTimeout(function(){ reminderTimer = null; scheduleReminders(); }, 800);
+  }
+  if(warmReminder.on){
+    if(warmReminderTimer) clearTimeout(warmReminderTimer);
+    warmReminderTimer = setTimeout(function(){ warmReminderTimer = null; scheduleWarmReminders(false); }, 800);
+  }
+}
+function setReminder(on){
+  reminder.on = !!on;
+  save('mtc_reminder', reminder);
+  renderReminderSettings();
+  if(reminder.on){
+    if(!notifPlugin()){
+      toast('设置保存好了，提醒在手机 App 里生效');
+      return Promise.resolve(false);
+    }
+    return scheduleReminders().then(function(ok){
+      if(ok) toast('出门提醒打开了，每天 ' + reminder.time + ' 提醒你');
+      return ok;
+    });
+  }
+  return cancelReminders().then(function(){ toast('出门提醒关了'); return true; });
+}
+
+/* ---------- 每日温馨提醒（早上播报天气 + 温馨提示，id 2001-2007） ---------- */
+function warmHint(msg){
+  var el = document.getElementById('warmHint');
+  if(el) el.textContent = msg;
+}
+function renderWarmSettings(){
+  renderWarmPreview();
+  var btn = document.getElementById('btnWarmToggle');
+  var timeInput = document.getElementById('warmTime');
+  if(btn){ btn.textContent = warmReminder.on ? '开' : '关'; btn.classList.toggle('on', !!warmReminder.on); }
+  if(timeInput) timeInput.value = warmReminder.time;
+  if(!notifPlugin()){
+    warmHint('每天早上想跟你道声早安。网页版先帮你存好设置，装到手机上就能真正收到啦。');
+  } else if(warmReminder.on && warmNeedsAuth){
+    warmHint('已经打开啦，还差一步允许通知：点一下上面的开关，允许后每天 ' + warmReminder.time + ' 我就来跟你说早安。');
+  } else if(warmReminder.on){
+    warmHint('已经打开啦，每天 ' + warmReminder.time + ' 跟你道声早安，说说天气，再送你一句暖心话。');
+  } else {
+    warmHint('打开后，每天早上我会跟你道声早安，说说今天天气怎么样。');
+  }
+}
+/* 温馨提示按天气分支，每支多备几句，按日期轮换不重样 */
+function warmTipFor(day, ds){
+  var seed = 0;
+  for(var i = 0; i < ds.length; i++) seed += ds.charCodeAt(i) * (i + 1);
+  function pick(arr){ return arr[seed % arr.length]; }
+  var code = day ? day.code : null;
+  var rainCodes = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+  var snowCodes = [71,73,75,77,85,86];
+  if(day && snowCodes.indexOf(code) >= 0)
+    return pick(['下雪了，路上慢点，鞋穿防滑的。', '雪天路滑，出门别着急，慢慢走。', '下雪天记得戴手套，耳朵也护好。']);
+  if(day && (rainCodes.indexOf(code) >= 0 || day.rainProb >= 50))
+    return pick(['记得带伞，路上慢点，别淋着。', '今天有雨，伞带好，鞋尽量选不怕水的。', '下雨天出门早一点，路上注意安全。']);
+  if(day && (day.wind || 0) >= 30)
+    return pick(['风大，围巾帽子戴好，别被吹透了。', '今天风不小，外套拉链拉好再出门。', '大风天头发容易乱，帽子戴上更稳妥。']);
+  if(!day)
+    return pick(['新的一天，记得吃早餐，慢慢来。', '今天也要有好心情，出门前看看天气。', '早上好，喝杯热水再出门。']);
+  if(day.feels <= 0)
+    return pick(['多穿点，别冻着，围巾手套都戴上。', '天很冷，内搭外套都穿齐，暖和最重要。', '冻手冻脚的日子，帽子戴好再出门。']);
+  if(day.feels < 10)
+    return pick(['有点冷，外套穿厚一点，别着凉。', '凉飕飕的，脖子护好，热水多喝。', '今天偏冷，穿暖和点再出门。']);
+  if(day.feels >= 30)
+    return pick(['天热多喝水，别晒着，防晒做好。', '热得很，出门带瓶水，尽量走阴凉处。', '高温天别中暑，帽子和防晒都安排上。']);
+  if(day.feels >= 26)
+    return pick(['有点热，穿凉快点，记得补水。', '太阳不小，出门记得防晒。', '暖洋洋的，穿薄一点正舒服。']);
+  if(day.feels >= 17)
+    return pick(['天气不错，适合出门走走，心情也跟着好。', '不冷不热的好天气，穿得舒服点出门吧。', '今天天气舒服，记得吃顿好的。']);
+  return pick(['微凉的天气，加件外套正好。', '早晚有点凉，外套别落下。', '温度刚好偏凉，穿暖和点更安心。']);
+}
+function warmBodyFor(ds){
+  var day = dayWeatherFor(ds);
+  if(!day) return '新的一天开始啦，' + warmTipFor(null, ds);
+  var outfit = outfitForDate(ds, day);
+  return weatherWords(day, '今天') + '。' + outfitSentence(outfit, day.feels) + warmTipFor(day, ds);
+}
+function buildWarmNotifications(){
+  var parts = warmReminder.time.split(':'), hh = +parts[0], mm = +parts[1];
+  var now = new Date(), list = [];
+  for(var offset = 0; offset < 8 && list.length < 7; offset++){
+    var at = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
+    if(at <= now) continue; /* 今天的时间过了就从明天排起 */
+    list.push({
+      id: 2001 + list.length,
+      title: greetTitle(warmReminder.time, dateStrOf(at)),
+      body: warmBodyFor(dateStrOf(at)),
+      schedule: {at: at, allowWhileIdle: true}
+    });
+  }
+  return list;
+}
+/* askPermission=true 只在用户点开关时传：iOS 权限在用户操作时请求。
+   默认开但未授权时不排、不弹窗，界面提示点开关授权。 */
+function scheduleWarmReminders(askPermission){
+  if(!warmReminder.on) return Promise.resolve(false);
+  var plugin = notifPlugin();
+  if(!plugin){ renderWarmSettings(); return Promise.resolve(false); } /* 网页预览降级，不报错 */
+  function doSchedule(){
+    return cancelWarmReminders().then(function(){
+      return plugin.schedule({notifications: buildWarmNotifications()});
+    }).then(function(){
+      warmNeedsAuth = false;
+      renderWarmSettings();
+      return true;
+    });
+  }
+  function request(){
+    return plugin.requestPermissions().then(function(res){
+      if(res && res.display !== 'granted'){
+        warmNeedsAuth = true;
+        warmHint('通知权限还没打开，我喊不到你啦。去手机「设置」里把这个 App 的通知打开，再回来点开关就好。');
+        toast('通知权限没打开，温馨提醒还没生效');
+        return false;
+      }
+      return doSchedule();
+    });
+  }
+  var checked;
+  if(plugin.checkPermissions){
+    checked = plugin.checkPermissions().then(function(res){
+      if(res && res.display === 'granted') return doSchedule();
+      warmNeedsAuth = true;
+      if(askPermission) return request();
+      renderWarmSettings();
+      return false;
+    });
+  } else {
+    checked = askPermission ? request() : Promise.resolve(false);
+    if(!askPermission){ warmNeedsAuth = true; renderWarmSettings(); }
+  }
+  return checked.catch(function(){
+    warmHint('温馨提醒没排上，检查一下通知权限，再开关一次试试。');
+    return false;
+  });
+}
+function setWarmReminder(on){
+  warmReminder.on = !!on;
+  if(!warmReminder.on) warmNeedsAuth = false;
+  save('mtc_warm_reminder', warmReminder);
+  renderWarmSettings();
+  if(warmReminder.on){
+    if(!notifPlugin()){
+      toast('设置保存好了，温馨提醒在手机 App 里生效');
+      return Promise.resolve(false);
+    }
+    return scheduleWarmReminders(true).then(function(ok){
+      if(ok) toast('温馨提醒打开了，每天 ' + warmReminder.time + ' 播报天气');
+      return ok;
+    });
+  }
+  return cancelWarmReminders().then(function(){ toast('温馨提醒关了'); return true; });
+}
+
+/* ---------- 天气突变提醒（逐小时预报检测降温/降雨/大风，id 3001-3010） ---------- */
+function alertHint(msg){
+  var el = document.getElementById('alertHint');
+  if(el) el.textContent = msg;
+}
+function renderAlertSettings(){
+  var btn = document.getElementById('btnAlertToggle');
+  if(btn){ btn.textContent = weatherAlert.on ? '开' : '关'; btn.classList.toggle('on', !!weatherAlert.on); }
+  if(!notifPlugin()){
+    alertHint('变天时我会在主页天气下面小声提醒你；装到手机上，还能提前喊你带外套、带伞。');
+  } else if(weatherAlert.on && alertNeedsAuth){
+    alertHint('已经打开啦，还差一步允许通知：点一下上面的开关，允许后变天时我提前约 1 小时喊你。');
+  } else if(weatherAlert.on){
+    alertHint('已经打开啦，要是突然降温、下雨或刮大风，我会提前约 1 小时喊你带外套、带伞。');
+  } else {
+    alertHint('打开后，变天时我会提前约 1 小时喊你，别冻着也别淋着。');
+  }
+}
+function parseHourTime(t){
+  var m = /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})/.exec(t || '');
+  if(!m) return null;
+  return new Date(+m[1], +m[2] - 1, +m[3], +m[4], +m[5], 0, 0);
+}
+function hourLabel(at){
+  var ds = dateStrOf(at);
+  var day = ds === todayStr() ? '今天' : (ds === addDaysStr(todayStr(), 1) ? '明天' : (+ds.slice(5,7)) + '月' + (+ds.slice(8,10)) + '日');
+  var h = at.getHours();
+  var period = h < 5 ? '凌晨' : h < 8 ? '早上' : h < 11 ? '上午' : h < 13 ? '中午' : h < 17 ? '下午' : h < 19 ? '傍晚' : '晚上';
+  var h12 = h % 12 === 0 ? 12 : h % 12;
+  return day + period + h12 + '点左右';
+}
+var RAIN_CODES = [51,53,55,56,57,61,63,65,66,67,80,81,82,95,96,99];
+var SNOW_CODES = [71,73,75,77,85,86];
+function isWetHour(h){ return h.rainProb >= 60 || RAIN_CODES.indexOf(h.code) >= 0 || SNOW_CODES.indexOf(h.code) >= 0; }
+/* 检测未来 36 小时突变：降雨转折 / 几小时内体感降 >=6°C / 风速升到 >=40。
+   同类突变 12 小时内只报一次，同一天最多 2 条，总共最多 6 条，避免刷屏。 */
+function detectWeatherAlerts(hourly, now){
+  now = now || new Date();
+  var horizon = new Date(now.getTime() + 36 * 3600 * 1000);
+  var entries = (hourly || []).map(function(h){ return {h:h, at:parseHourTime(h.time)}; })
+    .filter(function(e){ return e.at; })
+    .sort(function(a, b){ return a.at - b.at; });
+  var alerts = [], lastByType = {};
+  function push(type, at, body){
+    if(lastByType[type] && at - lastByType[type] < 12 * 3600 * 1000) return;
+    lastByType[type] = at;
+    alerts.push({type:type, at:at, notifyAt:new Date(at.getTime() - 3600 * 1000), title:(userName ? userName + '，天气要变啦' : '天气要变啦'), body:body});
+  }
+  entries.forEach(function(e, i){
+    if(e.at <= now || e.at > horizon) return;
+    var h = e.h, prev = i > 0 ? entries[i - 1].h : null;
+    /* 降雨/降雪转折：这一小时湿、上一小时干（已经在下不算突变） */
+    if(isWetHour(h) && prev && !isWetHour(prev)){
+      if(SNOW_CODES.indexOf(h.code) >= 0)
+        push('rain', e.at, hourLabel(e.at) + '要下雪啦，鞋穿防滑的，帽子手套戴好，路上慢点哦。');
+      else
+        push('rain', e.at, hourLabel(e.at) + '怕是要下雨' + (h.rainProb >= 80 ? '，下雨的可能性挺大' : '') + '，出门记得带伞，路上慢点，别淋着。');
+    }
+    /* 大风转折 */
+    if(h.wind >= 40 && prev && prev.wind < 40)
+      push('wind', e.at, hourLabel(e.at) + '风会变大，围巾帽子戴好，外套拉链拉好，别被吹透了。');
+    /* 降温：和前面 6 小时里最暖的体感比，降了 >=6°C */
+    var warmest = null;
+    for(var j = Math.max(0, i - 6); j < i; j++){
+      if(entries[j].at < new Date(e.at.getTime() - 6 * 3600 * 1000)) continue;
+      if(warmest === null || entries[j].h.feels > warmest) warmest = entries[j].h.feels;
+    }
+    if(warmest !== null && warmest - h.feels >= 6)
+      push('cold', e.at, hourLabel(e.at) + '会明显降温，体感只有' + tempWords(h.feels) + '，比之前冷不少，记得带件厚外套，别冻着。');
+  });
+  alerts.sort(function(a, b){ return a.at - b.at; });
+  var perDay = {}, out = [];
+  alerts.forEach(function(a){
+    var ds = dateStrOf(a.at);
+    perDay[ds] = (perDay[ds] || 0) + 1;
+    if(perDay[ds] <= 2 && out.length < 6) out.push(a);
+  });
+  return out;
+}
+function currentWeatherAlerts(){
+  if(!weatherAlert.on || !weather || !weather.hourly || !weather.hourly.length) return [];
+  return detectWeatherAlerts(weather.hourly, new Date());
+}
+/* 主页天气区下方提示条：有突变才显示，没突变不占位；网页版也靠它提醒 */
+function renderWeatherAlertBar(){
+  var box = document.getElementById('weatherAlertBox');
+  if(!box) return;
+  var alerts = currentWeatherAlerts();
+  if(!alerts.length){ box.innerHTML = ''; return; }
+  box.innerHTML = alerts.slice(0, 2).map(function(a){
+    return '<p class="muted" style="margin-top:10px">小提醒：' + esc(a.body) + '</p>';
+  }).join('');
+}
+function buildWeatherAlertNotifications(){
+  var now = new Date(), list = [];
+  currentWeatherAlerts().forEach(function(a){
+    var at = a.notifyAt;
+    if(at <= now) at = new Date(now.getTime() + 60 * 1000); /* 突变就在 1 小时内，尽快提醒 */
+    if(at >= a.at) return; /* 已经来不及提前了，不排 */
+    var hh = at.getHours();
+    if(hh < 6 || hh >= 22) return; /* 半夜不吵人，主页提示条仍会显示 */
+    list.push({id: 3001 + list.length, title: a.title, body: a.body, schedule: {at: at, allowWhileIdle: true}});
+  });
+  return list.slice(0, 10);
+}
+/* askPermission=true 只在用户点开关时传；默认开但未授权时不排、不弹窗 */
+function scheduleWeatherAlerts(askPermission){
+  renderWeatherAlertBar();
+  if(!weatherAlert.on) return Promise.resolve(false);
+  var plugin = notifPlugin();
+  if(!plugin){ renderAlertSettings(); return Promise.resolve(false); } /* 网页降级：主页提示条 */
+  function doSchedule(){
+    return cancelWeatherAlerts().then(function(){
+      var list = buildWeatherAlertNotifications();
+      if(!list.length) return null;
+      return plugin.schedule({notifications: list});
+    }).then(function(){
+      alertNeedsAuth = false;
+      renderAlertSettings();
+      return true;
+    });
+  }
+  function request(){
+    return plugin.requestPermissions().then(function(res){
+      if(res && res.display !== 'granted'){
+        alertNeedsAuth = true;
+        alertHint('通知权限还没打开，我喊不到你啦。去手机「设置」里把这个 App 的通知打开，再回来点开关就好。主页的小提醒还会显示。');
+        toast('通知权限没打开，突变提醒还没生效');
+        return false;
+      }
+      return doSchedule();
+    });
+  }
+  var checked;
+  if(plugin.checkPermissions){
+    checked = plugin.checkPermissions().then(function(res){
+      if(res && res.display === 'granted') return doSchedule();
+      alertNeedsAuth = true;
+      if(askPermission) return request();
+      renderAlertSettings();
+      return false;
+    });
+  } else {
+    checked = askPermission ? request() : Promise.resolve(false);
+    if(!askPermission){ alertNeedsAuth = true; renderAlertSettings(); }
+  }
+  return checked.catch(function(){
+    alertHint('突变提醒没排上，检查一下通知权限，再开关一次试试。');
+    return false;
+  });
+}
+function setWeatherAlert(on){
+  weatherAlert.on = !!on;
+  if(!weatherAlert.on) alertNeedsAuth = false;
+  save('mtc_weather_alert', weatherAlert);
+  renderAlertSettings();
+  renderWeatherAlertBar();
+  if(weatherAlert.on){
+    if(!notifPlugin()){
+      toast('设置保存好了，突变通知在手机 App 里生效，主页会显示提示');
+      return Promise.resolve(false);
+    }
+    return scheduleWeatherAlerts(true).then(function(ok){
+      if(ok) toast('天气突变提醒打开了，变天会提前喊你');
+      return ok;
+    });
+  }
+  return cancelWeatherAlerts().then(function(){ toast('天气突变提醒关了'); return true; });
+}
+
+/* ---------- 自定义提醒（用户自写内容，id 4001-4099） ---------- */
+function nextOnceDate(time, now){
+  now = now || new Date();
+  var parts = time.split(':');
+  var at = new Date(now.getFullYear(), now.getMonth(), now.getDate(), +parts[0], +parts[1], 0, 0);
+  if(at <= now) at.setDate(at.getDate() + 1); /* 今天的时间过了就排明天 */
+  return dateStrOf(at);
+}
+function normalizeCustomReminders(raw){
+  if(!Array.isArray(raw)) return [];
+  return raw.filter(function(r){ return r && typeof r === 'object' && String(r.text || '').trim(); })
+    .slice(0, CUSTOM_REMINDER_MAX)
+    .map(function(r){
+      var time = /^\d{2}:\d{2}$/.test(r.time || '') ? r.time : '08:00';
+      var repeat = r.repeat === 'once' ? 'once' : 'daily';
+      var onceDate = /^\d{4}-\d{2}-\d{2}$/.test(r.onceDate || '') ? r.onceDate : '';
+      if(repeat === 'once' && !onceDate) onceDate = nextOnceDate(time);
+      return {
+        id: r.id ? String(r.id) : uid(),
+        text: String(r.text).trim().slice(0, 60),
+        time: time,
+        repeat: repeat,
+        on: typeof r.on === 'boolean' ? r.on : true,
+        onceDate: repeat === 'once' ? onceDate : ''
+      };
+    });
+}
+function customHint(msg){
+  var el = document.getElementById('customReminderHint');
+  if(el) el.textContent = msg;
+}
+function renderCustomReminders(){
+  var box = document.getElementById('customReminderList');
+  if(box){
+    if(!customReminders.length){
+      box.innerHTML = '<p class="muted">还没有自定义提醒，写一条试试，比如「记得吃药」。</p>';
+    } else {
+      box.innerHTML = customReminders.map(function(r){
+        var when = r.repeat === 'once'
+          ? '只提醒一次 · ' + (+r.onceDate.slice(5,7)) + '月' + (+r.onceDate.slice(8,10)) + '日 ' + r.time
+          : '每天 ' + r.time;
+        return '<div class="custom-reminder-row"><div><div>' + esc(r.text) + '</div>' +
+          '<div class="meta">' + when + (r.on ? '' : ' · 已关') + '</div></div>' +
+          '<div class="ops"><button class="chip' + (r.on ? ' on' : '') + '" data-custom-toggle="' + esc(r.id) + '">' + (r.on ? '开' : '关') + '</button>' +
+          '<button class="del" data-custom-delete="' + esc(r.id) + '">删除</button></div></div>';
+      }).join('');
+      box.querySelectorAll('[data-custom-toggle]').forEach(function(b){
+        b.onclick = function(){ toggleCustomReminder(b.getAttribute('data-custom-toggle')); };
+      });
+      box.querySelectorAll('[data-custom-delete]').forEach(function(b){
+        b.onclick = function(){ deleteCustomReminder(b.getAttribute('data-custom-delete')); };
+      });
+    }
+  }
+  if(!notifPlugin()){
+    customHint('网页版先帮你存好，装到手机上就能真正到点提醒啦。');
+  } else if(customNeedsAuth && customReminders.some(function(r){ return r.on; })){
+    customHint('已经记好啦，还差一步允许通知：点一下提醒的开关，允许后我就到点喊你。');
+  } else if(customReminders.some(function(r){ return r.on; })){
+    customHint('已经记好啦，到点我会喊你，不用惦记。');
+  } else {
+    customHint('想让我提醒你什么，写下来，我到点喊你。');
+  }
+}
+function customTitle(){
+  return userName ? userName + '，提醒你一下' : '提醒你一下';
+}
+function customBody(r){
+  var text = r.text;
+  if(!/[。！？!?]$/.test(text)) text += '。';
+  return text + '我陪你记着呢，别忘了哦。';
+}
+/* 每天的排未来 7 天（打开 App 时重排续上）；只一次的排定的那一天，过了就不再排 */
+function buildCustomNotifications(now){
+  now = now || new Date();
+  var list = [];
+  customReminders.forEach(function(r){
+    if(!r.on) return;
+    var parts = r.time.split(':'), hh = +parts[0], mm = +parts[1];
+    if(r.repeat === 'once'){
+      var p = r.onceDate.split('-');
+      var at = new Date(+p[0], +p[1] - 1, +p[2], hh, mm, 0, 0);
+      if(at > now && list.length < 99)
+        list.push({id: 4001 + list.length, title: customTitle(), body: customBody(r), schedule: {at: at, allowWhileIdle: true}});
+      return;
+    }
+    var count = 0;
+    for(var offset = 0; offset < 8 && count < 7; offset++){
+      var dayAt = new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, hh, mm, 0, 0);
+      if(dayAt <= now) continue;
+      if(list.length >= 99) break;
+      list.push({id: 4001 + list.length, title: customTitle(), body: customBody(r), schedule: {at: dayAt, allowWhileIdle: true}});
+      count++;
+    }
+  });
+  return list;
+}
+/* 只一次的提醒时间过了就自动关掉，不会第二天又冒出来 */
+function pruneExpiredOnce(){
+  var now = new Date(), changed = false;
+  customReminders.forEach(function(r){
+    if(r.repeat !== 'once' || !r.on) return;
+    var p = r.onceDate.split('-'), t = r.time.split(':');
+    if(new Date(+p[0], +p[1] - 1, +p[2], +t[0], +t[1], 0, 0) <= now){ r.on = false; changed = true; }
+  });
+  if(changed) save('mtc_custom_reminders', customReminders);
+  return changed;
+}
+function cancelCustomReminders(){ return cancelNotifRange(4001, 4099); }
+/* askPermission=true 只在用户添加/打开开关时传；平时打开 App 已授权才排，不弹窗 */
+function scheduleCustomReminders(askPermission){
+  pruneExpiredOnce();
+  renderCustomReminders();
+  var plugin = notifPlugin();
+  if(!plugin) return Promise.resolve(false); /* 网页降级：只保存，界面有提示 */
+  if(!customReminders.some(function(r){ return r.on; })){
+    customNeedsAuth = false;
+    return cancelCustomReminders().then(function(){ renderCustomReminders(); return true; });
+  }
+  function doSchedule(){
+    return cancelCustomReminders().then(function(){
+      var list = buildCustomNotifications();
+      if(!list.length) return null;
+      return plugin.schedule({notifications: list});
+    }).then(function(){
+      customNeedsAuth = false;
+      renderCustomReminders();
+      return true;
+    });
+  }
+  function request(){
+    return plugin.requestPermissions().then(function(res){
+      if(res && res.display !== 'granted'){
+        customNeedsAuth = true;
+        renderCustomReminders();
+        toast('通知权限没打开，自定义提醒还没生效');
+        return false;
+      }
+      return doSchedule();
+    });
+  }
+  var checked;
+  if(plugin.checkPermissions){
+    checked = plugin.checkPermissions().then(function(res){
+      if(res && res.display === 'granted') return doSchedule();
+      customNeedsAuth = true;
+      if(askPermission) return request();
+      renderCustomReminders();
+      return false;
+    });
+  } else {
+    checked = askPermission ? request() : Promise.resolve(false);
+    if(!askPermission){ customNeedsAuth = true; renderCustomReminders(); }
+  }
+  return checked.catch(function(){
+    customHint('自定义提醒没排上，检查一下通知权限，再开关一次试试。');
+    return false;
+  });
+}
+function addCustomReminder(text, time, repeat){
+  text = String(text || '').trim().slice(0, 60);
+  if(!text){ toast('先写一下要提醒什么'); return false; }
+  if(!/^\d{2}:\d{2}$/.test(time || '')){ toast('先选一下提醒时间'); return false; }
+  if(customReminders.length >= CUSTOM_REMINDER_MAX){
+    toast('提醒已经够多啦，最多 ' + CUSTOM_REMINDER_MAX + ' 条，删掉一条再加');
+    return false;
+  }
+  repeat = repeat === 'once' ? 'once' : 'daily';
+  customReminders.push({
+    id: uid(), text: text, time: time, repeat: repeat, on: true,
+    onceDate: repeat === 'once' ? nextOnceDate(time) : ''
+  });
+  save('mtc_custom_reminders', customReminders);
+  renderCustomReminders();
+  if(!notifPlugin()){
+    toast('记好啦，提醒在手机 App 里生效');
+  } else {
+    scheduleCustomReminders(true).then(function(ok){
+      if(ok) toast(repeat === 'once' ? '记好啦，到点提醒你这一次' : '记好啦，每天 ' + time + ' 提醒你');
+    });
+  }
+  return true;
+}
+function toggleCustomReminder(id){
+  var r = null;
+  customReminders.forEach(function(x){ if(x.id === id) r = x; });
+  if(!r) return Promise.resolve(false);
+  r.on = !r.on;
+  if(r.on && r.repeat === 'once') r.onceDate = nextOnceDate(r.time); /* 重新打开就排下一次 */
+  save('mtc_custom_reminders', customReminders);
+  renderCustomReminders();
+  if(r.on){
+    if(!notifPlugin()){ toast('设置保存好了，提醒在手机 App 里生效'); return Promise.resolve(false); }
+    return scheduleCustomReminders(true).then(function(ok){
+      if(ok) toast('提醒打开了，' + (r.repeat === 'once' ? '到点喊你这一次' : '每天 ' + r.time + ' 喊你'));
+      return ok;
+    });
+  }
+  return scheduleCustomReminders(false).then(function(){ toast('这条提醒关了'); return true; });
+}
+function deleteCustomReminder(id){
+  var before = customReminders.length;
+  customReminders = customReminders.filter(function(x){ return x.id !== id; });
+  if(customReminders.length === before) return Promise.resolve(false);
+  save('mtc_custom_reminders', customReminders);
+  renderCustomReminders();
+  return scheduleCustomReminders(false).then(function(){ toast('这条提醒删掉了'); return true; });
 }
 
 /* ---------- 初始化与事件 ---------- */
@@ -551,12 +2161,13 @@ document.querySelectorAll('nav button').forEach(function(b){
   b.onclick = function(){
     document.querySelectorAll('nav button').forEach(function(x){ x.classList.remove('on'); });
     b.classList.add('on');
-    ['today','wardrobe','custom','diary'].forEach(function(t){
+    ['today','wardrobe','custom','chat','diary'].forEach(function(t){
       document.getElementById('tab-' + t).classList.toggle('hide', t !== b.getAttribute('data-tab'));
     });
     window.scrollTo(0,0);
     if(b.getAttribute('data-tab')==='custom') renderCustom();
     if(b.getAttribute('data-tab')==='diary') renderDiary();
+    if(b.getAttribute('data-tab')==='chat') renderChatIntro();
   };
 });
 var citySel = document.getElementById('citySel');
@@ -577,6 +2188,90 @@ document.getElementById('btnLocate').onclick = function(){
     document.getElementById('weatherBox').innerHTML = '<p class="muted">定位没成功（可能没给权限），手动选个城市吧。</p>';
   }, {timeout: 10000});
 };
+document.getElementById('keyInput').value = zhipuKey;
+document.getElementById('btnSaveKey').onclick = function(){
+  zhipuKey = document.getElementById('keyInput').value.trim();
+  save('mtc_zhipu_key', zhipuKey);
+  document.getElementById('chatLog').innerHTML = '';
+  renderChatIntro();
+  toast(zhipuKey ? 'Key 保存好了，只存在这台手机里' : 'Key 是空的，还没保存');
+};
+document.getElementById('btnClearKey').onclick = function(){
+  zhipuKey = '';
+  document.getElementById('keyInput').value = '';
+  save('mtc_zhipu_key', '');
+  document.getElementById('chatLog').innerHTML = '';
+  renderChatIntro();
+  toast('Key 清除了');
+};
+document.getElementById('btnSendChat').onclick = sendChat;
+document.getElementById('chatInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') sendChat();
+});
+document.getElementById('btnWeekRefresh').onclick = function(){
+  if(!weather || !weather.days || weather.days.length < 7){ toast('先定位或选城市刷新天气，再排一周'); return; }
+  if(!wardrobe.length){ toast('衣橱还是空的，先加几件衣服'); return; }
+  renderWeekPlan(true);
+  scheduleRemindersSoon();
+  toast('一周计划重新排好了');
+};
+document.getElementById('btnReminderToggle').onclick = function(){ setReminder(!reminder.on); };
+document.getElementById('reminderTime').onchange = function(ev){
+  var v = ev.target.value;
+  if(!/^\d{2}:\d{2}$/.test(v || '')) return;
+  reminder.time = v;
+  save('mtc_reminder', reminder);
+  renderReminderSettings();
+  if(reminder.on) scheduleReminders().then(function(ok){ if(ok) toast('提醒时间改成每天 ' + reminder.time); });
+  else toast('提醒时间存好了，打开开关就生效');
+};
+document.getElementById('btnWarmToggle').onclick = function(){
+  if(!warmReminder.on){ setWarmReminder(true); return; }
+  if(warmNeedsAuth && notifPlugin()){
+    /* 默认开但未授权：点开关是授权，不是关掉；拒绝了就如实关掉 */
+    scheduleWarmReminders(true).then(function(ok){
+      if(ok) toast('温馨提醒打开了，每天 ' + warmReminder.time + ' 播报天气');
+      else setWarmReminder(false);
+    });
+    return;
+  }
+  setWarmReminder(false);
+};
+document.getElementById('warmTime').onchange = function(ev){
+  var v = ev.target.value;
+  if(!/^\d{2}:\d{2}$/.test(v || '')) return;
+  warmReminder.time = v;
+  save('mtc_warm_reminder', warmReminder);
+  renderWarmSettings();
+  if(warmReminder.on) scheduleWarmReminders(false).then(function(ok){ if(ok) toast('温馨提醒时间改成每天 ' + warmReminder.time); });
+  else toast('温馨提醒时间存好了，打开开关就生效');
+};
+document.getElementById('btnAlertToggle').onclick = function(){
+  if(!weatherAlert.on){ setWeatherAlert(true); return; }
+  if(alertNeedsAuth && notifPlugin()){
+    scheduleWeatherAlerts(true).then(function(ok){
+      if(ok) toast('天气突变提醒打开了，变天会提前喊你');
+      else setWeatherAlert(false);
+    });
+    return;
+  }
+  setWeatherAlert(false);
+};
+document.getElementById('btnAddCustomReminder').onclick = function(){
+  var input = document.getElementById('customReminderText');
+  if(addCustomReminder(input.value, document.getElementById('customReminderTime').value,
+      document.getElementById('customReminderRepeat').value)) input.value = '';
+};
+document.getElementById('customReminderText').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') document.getElementById('btnAddCustomReminder').click();
+});
+document.getElementById('btnCheckAdd').onclick = function(){
+  var input = document.getElementById('checklistInput');
+  if(addCustomCheck(input.value)) input.value = '';
+};
+document.getElementById('checklistInput').addEventListener('keydown', function(e){
+  if(e.key === 'Enter') document.getElementById('btnCheckAdd').click();
+});
 document.getElementById('btnRecommend').onclick = function(){ recommend(true); };
 document.getElementById('btnShuffle').onclick = function(){ recommend(true); };
 document.getElementById('btnWear').onclick = function(){ wearOutfit(currentOutfit, '推荐'); };
@@ -588,6 +2283,48 @@ document.getElementById('btnSaveCustom').onclick = function(){
   savedOutfits.unshift({outfit: Object.assign({}, customOutfit), names: names});
   save('mtc_outfits', savedOutfits); renderCustom(); toast('这套保存好了');
 };
+/* 拍照自动认衣服：有 Key 才调用，失败就保持手动填 */
+function recognizeImage(dataUrl){
+  return zhipuChat('glm-4.6v-flash|glm-4v-flash', [{role:'user', content:[
+    {type:'text', text:'看这张衣服照片，只返回一个 JSON，不要其他文字：{"name":"简短名字如白色短袖T恤","cat":"上衣/内搭/内搭裤/下装/外套/鞋/配饰 选一个（贴身打底的保暖衣、秋衣、背心吊带算内搭；秋裤、保暖裤、打底裤、穿在裤子里面的贴身长裤算内搭裤）","color":"主要颜色如白色","warmth":1或2或3（1薄2中等3厚）,"style":"简约/休闲/正式/运动/街头/甜美/复古 选一个","fit":"修身/合身/宽松 选一个","comfort":1到5的整数（5最舒服）}'},
+    {type:'image_url', image_url:{url:dataUrl}}
+  ]}]).then(function(reply){
+    var m = reply.match(/\{[\s\S]*\}/);
+    if(!m) throw new Error('no json');
+    var d = JSON.parse(m[0]);
+    return {
+      name: d.name ? String(d.name).slice(0, 30) : '',
+      cat: CATS.indexOf(d.cat) >= 0 ? d.cat : '上衣',
+      color: d.color ? String(d.color).slice(0, 20) : '',
+      warmth: [1,2,3].indexOf(+d.warmth) >= 0 ? +d.warmth : 2,
+      style: STYLES.indexOf(d.style) >= 0 ? d.style : '',
+      fit: FITS.indexOf(d.fit) >= 0 ? d.fit : '合身',
+      comfort: (+d.comfort >= 1 && +d.comfort <= 5) ? Math.round(+d.comfort) : 3
+    };
+  });
+}
+function recognizePhoto(dataUrl){
+  var hint = document.getElementById('aiHint');
+  if(!zhipuKey){
+    hint.textContent = '想拍照自动认衣服？去「问搭配」页顶部填智谱 API Key 就行；不填也能手动填写。';
+    hint.classList.remove('hide');
+    return;
+  }
+  hint.textContent = '正在认这件衣服…';
+  hint.classList.remove('hide');
+  recognizeImage(dataUrl).then(function(d){
+    if(d.name) document.getElementById('fName').value = d.name;
+    document.getElementById('fCat').value = d.cat;
+    if(d.color) document.getElementById('fColor').value = d.color;
+    document.getElementById('fWarmth').value = String(d.warmth);
+    document.getElementById('fStyle').value = d.style;
+    document.getElementById('fFit').value = d.fit;
+    document.getElementById('fComfort').value = String(d.comfort);
+    hint.textContent = '认好了，看看对不对，不对直接改。';
+  }).catch(function(){
+    hint.textContent = '没认出来（网络或 Key 的问题），手动填一下就行。';
+  });
+}
 document.getElementById('photoInput').onchange = function(ev){
   var file = ev.target.files && ev.target.files[0];
   if(!file) return;
@@ -596,52 +2333,334 @@ document.getElementById('photoInput').onchange = function(ev){
     var img = new Image();
     img.onload = function(){
       pendingPhoto.orig = shrinkOriginal(img);
-      pendingPhoto.anime = cartoonize(img);
-      pendingPhoto.useAnime = true;
       var pv = document.getElementById('photoPreview');
-      pv.src = pendingPhoto.anime; pv.style.display = 'block';
-      document.getElementById('styleRow').classList.remove('hide');
-      document.getElementById('styleAnime').classList.add('on');
-      document.getElementById('styleOrig').classList.remove('on');
-      toast('转成动画风了，可以切换原图对比');
+      pv.src = pendingPhoto.orig; pv.style.display = 'block';
+      recognizePhoto(pendingPhoto.orig);
     };
     img.src = reader.result;
   };
   reader.readAsDataURL(file);
 };
-document.getElementById('styleAnime').onclick = function(){
-  pendingPhoto.useAnime = true;
-  document.getElementById('photoPreview').src = pendingPhoto.anime;
-  this.classList.add('on'); document.getElementById('styleOrig').classList.remove('on');
-};
-document.getElementById('styleOrig').onclick = function(){
-  pendingPhoto.useAnime = false;
-  document.getElementById('photoPreview').src = pendingPhoto.orig;
-  this.classList.add('on'); document.getElementById('styleAnime').classList.remove('on');
-};
+/* ---------- 编辑衣服（复用添加表单） ---------- */
+function resetForm(){
+  editingId = '';
+  document.getElementById('fName').value = '';
+  document.getElementById('fColor').value = '';
+  document.getElementById('fCat').value = '上衣';
+  document.getElementById('fWarmth').value = '2';
+  document.getElementById('fStyle').value = '';
+  document.getElementById('fFit').value = '合身';
+  document.getElementById('fComfort').value = '3';
+  document.getElementById('photoInput').value = '';
+  document.getElementById('photoPreview').style.display = 'none';
+  document.getElementById('aiHint').classList.add('hide');
+  document.querySelectorAll('[data-focc].on').forEach(function(b){ b.classList.remove('on'); });
+  document.getElementById('btnAdd').textContent = '加入衣橱';
+  document.getElementById('btnCancelEdit').classList.add('hide');
+  pendingPhoto = {orig:''};
+}
+function startEdit(id){
+  var it = byId(id);
+  if(!it) return;
+  editingId = id;
+  document.getElementById('fName').value = it.name || '';
+  document.getElementById('fCat').value = it.cat;
+  document.getElementById('fColor').value = it.color || '';
+  document.getElementById('fWarmth').value = String(it.warmth || 2);
+  document.getElementById('fStyle').value = it.style || '';
+  document.getElementById('fFit').value = it.fit || '合身';
+  document.getElementById('fComfort').value = String(it.comfort || 3);
+  document.querySelectorAll('[data-focc]').forEach(function(b){
+    b.classList.toggle('on', (it.occ || []).indexOf(b.getAttribute('data-focc')) >= 0);
+  });
+  pendingPhoto = {orig: it.img || ''};
+  var pv = document.getElementById('photoPreview');
+  if(it.img){ pv.src = it.img; pv.style.display = 'block'; } else { pv.style.display = 'none'; }
+  document.getElementById('btnAdd').textContent = '保存修改';
+  document.getElementById('btnCancelEdit').classList.remove('hide');
+  document.getElementById('btnAdd').scrollIntoView({behavior:'smooth', block:'center'});
+  toast('改好后点「保存修改」，照片也能换');
+}
+document.getElementById('btnCancelEdit').onclick = function(){ resetForm(); toast('取消编辑了'); };
 document.getElementById('btnAdd').onclick = function(){
   var name = document.getElementById('fName').value.trim();
   if(!name){ toast('先给这件衣服起个名字'); return; }
   var occ = [];
   document.querySelectorAll('[data-focc].on').forEach(function(b){ occ.push(b.getAttribute('data-focc')); });
-  wardrobe.unshift({
-    id: uid(), name: name,
+  var fields = {
+    name: name,
     cat: document.getElementById('fCat').value,
     color: document.getElementById('fColor').value.trim(),
     warmth: +document.getElementById('fWarmth').value,
+    style: document.getElementById('fStyle').value,
+    fit: document.getElementById('fFit').value,
+    comfort: +document.getElementById('fComfort').value,
     occ: occ,
-    img: pendingPhoto.orig ? (pendingPhoto.useAnime ? pendingPhoto.anime : pendingPhoto.orig) : '',
-    dirty: false
-  });
+    img: pendingPhoto.orig || ''
+  };
+  if(editingId){
+    var it = byId(editingId);
+    if(it) Object.assign(it, fields);
+    save('mtc_wardrobe', wardrobe);
+    resetForm();
+    renderWardrobe(); renderCustom(); renderDiary(); recommend(false);
+    toast('改好了，推荐和统计已按新信息算');
+    return;
+  }
+  fields.id = uid(); fields.dirty = false; fields.wearCount = 0; fields.lastWorn = '';
+  wardrobe.unshift(fields);
   save('mtc_wardrobe', wardrobe);
-  document.getElementById('fName').value = '';
-  document.getElementById('fColor').value = '';
-  document.getElementById('photoInput').value = '';
-  document.getElementById('photoPreview').style.display = 'none';
-  document.getElementById('styleRow').classList.add('hide');
-  document.querySelectorAll('[data-focc].on').forEach(function(b){ b.classList.remove('on'); });
-  pendingPhoto = {orig:'', anime:'', useAnime:true};
+  resetForm();
   renderWardrobe(); recommend(false); toast('加入衣橱了');
+};
+
+/* ---------- 批量添加 ---------- */
+function blankBatchItem(img){
+  return {img: img || '', name:'', cat:'上衣', color:'', warmth:2, style:'', fit:'合身', comfort:3, occ:[]};
+}
+function batchOptions(list, val){
+  return list.map(function(o){
+    var v = (typeof o === 'object') ? o.v : o, t = (typeof o === 'object') ? o.t : o;
+    return '<option value="' + v + '"' + (String(val) === String(v) ? ' selected' : '') + '>' + t + '</option>';
+  }).join('');
+}
+function renderBatch(){
+  var box = document.getElementById('batchList');
+  document.getElementById('btnBatchSave').classList.toggle('hide', !batchItems.length);
+  if(!batchItems.length){ box.innerHTML = ''; return; }
+  box.innerHTML = batchItems.map(function(it, i){
+    var thumb = it.img ? '<img src="' + it.img + '" alt="">' : '无照片';
+    var occChips = OCCASIONS.map(function(o){
+      return '<button class="chip' + (it.occ.indexOf(o) >= 0 ? ' on' : '') + '" data-bocc="' + i + ':' + o + '" style="padding:5px 11px;font-size:12px">' + o + '</button>';
+    }).join('');
+    return '<div class="batch-item"><div class="thumb">' + thumb + '</div><div>' +
+      '<label>名字</label><input type="text" data-bfield="' + i + ':name" value="' + esc(it.name) + '" placeholder="比如：白色短袖T恤">' +
+      '<div class="cols"><div><label>类别</label><select data-bfield="' + i + ':cat">' + batchOptions(CATS, it.cat) + '</select></div>' +
+      '<div><label>颜色</label><input type="text" data-bfield="' + i + ':color" value="' + esc(it.color) + '" placeholder="比如：白色"></div>' +
+      '<div><label>厚薄</label><select data-bfield="' + i + ':warmth">' + batchOptions([{v:1,t:'薄'},{v:2,t:'中等'},{v:3,t:'厚'}], it.warmth) + '</select></div>' +
+      '<div><label>风格</label><select data-bfield="' + i + ':style">' + batchOptions([{v:'',t:'未填'}].concat(STYLES), it.style) + '</select></div>' +
+      '<div><label>版型</label><select data-bfield="' + i + ':fit">' + batchOptions(FITS, it.fit) + '</select></div>' +
+      '<div><label>舒适度</label><select data-bfield="' + i + ':comfort">' + batchOptions([{v:5,t:'很舒服'},{v:4,t:'舒服'},{v:3,t:'一般'},{v:2,t:'有点不舒服'},{v:1,t:'不太舒服'}], it.comfort) + '</select></div></div>' +
+      '<label>适合场合（不选 = 都行）</label><div class="row" style="margin:8px 0 14px;gap:7px">' + occChips + '</div>' +
+      '<button class="del" data-bdel="' + i + '">删掉这条</button>' +
+      '</div></div>';
+  }).join('');
+  box.querySelectorAll('[data-bfield]').forEach(function(el){
+    var parts = el.getAttribute('data-bfield').split(':'), idx = +parts[0], field = parts[1];
+    el.addEventListener('input', function(){
+      var v = el.value;
+      if(field === 'warmth' || field === 'comfort') v = +v;
+      if(batchItems[idx]) batchItems[idx][field] = v;
+    });
+    el.addEventListener('change', function(){
+      var v = el.value;
+      if(field === 'warmth' || field === 'comfort') v = +v;
+      if(batchItems[idx]) batchItems[idx][field] = v;
+    });
+  });
+  box.querySelectorAll('[data-bocc]').forEach(function(b){
+    b.onclick = function(){
+      var parts = b.getAttribute('data-bocc').split(':'), idx = +parts[0], o = parts[1];
+      var arr = batchItems[idx].occ, at = arr.indexOf(o);
+      if(at >= 0) arr.splice(at, 1); else arr.push(o);
+      b.classList.toggle('on', at < 0);
+    };
+  });
+  box.querySelectorAll('[data-bdel]').forEach(function(b){
+    b.onclick = function(){ batchItems.splice(+b.getAttribute('data-bdel'), 1); renderBatch(); };
+  });
+}
+document.getElementById('btnBatchManual').onclick = function(){
+  batchItems.push(blankBatchItem(''));
+  renderBatch();
+};
+document.getElementById('btnBatchSave').onclick = function(){
+  if(!batchItems.length) return;
+  for(var i = 0; i < batchItems.length; i++){
+    if(!String(batchItems[i].name || '').trim()){
+      toast('第 ' + (i + 1) + ' 件还没起名字，填好再保存');
+      return;
+    }
+  }
+  var added = batchItems.map(function(it){
+    return {id: uid(), name: it.name.trim(), cat: it.cat, color: (it.color || '').trim(),
+      warmth: +it.warmth || 2, style: it.style || '', fit: it.fit || '合身',
+      comfort: +it.comfort || 3, occ: it.occ.slice(), img: it.img || '', dirty: false, wearCount: 0, lastWorn: ''};
+  });
+  wardrobe = added.concat(wardrobe);
+  save('mtc_wardrobe', wardrobe);
+  var n = added.length;
+  batchItems = [];
+  renderBatch();
+  document.getElementById('batchPhotoInput').value = '';
+  document.getElementById('batchHint').classList.add('hide');
+  renderWardrobe(); renderCustom(); recommend(false);
+  toast(n + ' 件都加入衣橱了');
+};
+document.getElementById('batchPhotoInput').onchange = function(ev){
+  var files = Array.prototype.slice.call(ev.target.files || []);
+  if(!files.length) return;
+  var hint = document.getElementById('batchHint');
+  hint.classList.remove('hide');
+  hint.textContent = '正在读照片…';
+  var startIdx = batchItems.length, loaded = 0;
+  files.forEach(function(file, fi){
+    var reader = new FileReader();
+    reader.onload = function(){
+      var img = new Image();
+      img.onload = function(){
+        batchItems[startIdx + fi] = blankBatchItem(shrinkOriginal(img));
+        loaded++;
+        renderBatch();
+        if(loaded === files.length) recognizeBatch(startIdx, files.length);
+      };
+      img.onerror = function(){
+        batchItems[startIdx + fi] = blankBatchItem('');
+        loaded++;
+        renderBatch();
+        if(loaded === files.length) recognizeBatch(startIdx, files.length);
+      };
+      img.src = reader.result;
+    };
+    reader.readAsDataURL(file);
+  });
+};
+function recognizeBatch(startIdx, count){
+  var hint = document.getElementById('batchHint');
+  if(!zhipuKey){
+    hint.textContent = count + ' 张照片读好了。没填 Key 就手动填名字等信息，填好点「全部加入衣橱」。';
+    return;
+  }
+  var done = 0;
+  function next(i){
+    if(i >= count){
+      hint.textContent = '识别完了，逐条看看对不对，不对直接改，改好点「全部加入衣橱」。';
+      renderBatch();
+      return;
+    }
+    hint.textContent = '正在识别 ' + (i + 1) + '/' + count + '…';
+    var it = batchItems[startIdx + i];
+    if(!it || !it.img){ done++; next(i + 1); return; }
+    recognizeImage(it.img).then(function(d){
+      Object.assign(it, d);
+    }).catch(function(){ /* 失败留空手填，不中断 */ }).then(function(){
+      done++;
+      renderBatch();
+      next(i + 1);
+    });
+  }
+  next(0);
+}
+
+/* ---------- 备份导入导出（Key 不进备份） ---------- */
+function buildBackup(){
+  var data = {};
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(!k || k.indexOf('mtc_') !== 0 || k === 'mtc_zhipu_key') continue;
+    var raw = localStorage.getItem(k);
+    try{ data[k] = JSON.parse(raw); }catch(e){ data[k] = raw; }
+  }
+  return {app:'meitian-chuanshenme', version:1, exportedAt:new Date().toISOString(), data:data};
+}
+function applyBackup(obj){
+  if(!obj || typeof obj !== 'object' || !obj.data || typeof obj.data !== 'object') return false;
+  var keys = Object.keys(obj.data).filter(function(k){ return k.indexOf('mtc_') === 0 && k !== 'mtc_zhipu_key'; });
+  if(!keys.length) return false;
+  /* 先清掉旧的 mtc_ 数据（Key 保留），再写入备份 */
+  var old = [];
+  for(var i = 0; i < localStorage.length; i++){
+    var k = localStorage.key(i);
+    if(k && k.indexOf('mtc_') === 0 && k !== 'mtc_zhipu_key') old.push(k);
+  }
+  old.forEach(function(k){ localStorage.removeItem(k); });
+  keys.forEach(function(k){ localStorage.setItem(k, JSON.stringify(obj.data[k])); });
+  /* 重新载入状态并刷新全部界面 */
+  userName = load('mtc_name', '');
+  wardrobe = load('mtc_wardrobe', []);
+  diary = load('mtc_diary', []);
+  savedOutfits = load('mtc_outfits', []);
+  weather = load('mtc_weather', null);
+  occasion = load('mtc_occasion', '上班');
+  weekPlan = load('mtc_weekplan', null);
+  reminder = load('mtc_reminder', {on:false, time:'07:30'});
+  if(!reminder || typeof reminder !== 'object') reminder = {on:false, time:'07:30'};
+  if(!/^\d{2}:\d{2}$/.test(reminder.time || '')) reminder.time = '07:30';
+  warmReminder = load('mtc_warm_reminder', null);
+  if(!warmReminder || typeof warmReminder !== 'object') warmReminder = {on:true, time:'09:00'};
+  if(typeof warmReminder.on !== 'boolean') warmReminder.on = true;
+  if(!/^\d{2}:\d{2}$/.test(warmReminder.time || '')) warmReminder.time = '09:00';
+  save('mtc_warm_reminder', warmReminder);
+  weatherAlert = load('mtc_weather_alert', null);
+  if(!weatherAlert || typeof weatherAlert !== 'object') weatherAlert = {on:true};
+  if(typeof weatherAlert.on !== 'boolean') weatherAlert.on = true;
+  save('mtc_weather_alert', weatherAlert);
+  customReminders = normalizeCustomReminders(load('mtc_custom_reminders', []));
+  save('mtc_custom_reminders', customReminders);
+  customNeedsAuth = false;
+  checklistCustom = load('mtc_checklist_custom', []);
+  if(!Array.isArray(checklistCustom)) checklistCustom = [];
+  checklistCustom = checklistCustom.filter(function(x){ return typeof x === 'string' && x.trim(); })
+    .map(function(x){ return x.trim().slice(0, 20); });
+  save('mtc_checklist_custom', checklistCustom);
+  checklistDone = load('mtc_checklist_done', null);
+  if(!checklistDone || typeof checklistDone !== 'object' || !Array.isArray(checklistDone.items))
+    checklistDone = {date: todayStr(), items: []};
+  if(checklistDone.date !== todayStr()) checklistDone = {date: todayStr(), items: []};
+  save('mtc_checklist_done', checklistDone);
+  normalizeWardrobe(); /* 含旧备份无穿次时按日记推导 */
+  currentOutfit = {}; customOutfit = {}; batchItems = []; editingId = '';
+  renderBatch(); resetForm();
+  if(userName){
+    enterApp();
+  } else {
+    document.getElementById('app').classList.add('hide');
+    document.getElementById('welcome').classList.remove('hide');
+  }
+  renderCustom(); renderDiary(); renderReminderSettings(); renderWarmSettings(); renderCustomReminders();
+  if(!userName){ scheduleReminders(); scheduleWarmReminders(false); scheduleWeatherAlerts(false); scheduleCustomReminders(false); } /* 有名字时 enterApp 已重排，避免重复排 */
+  return true;
+}
+document.getElementById('btnExport').onclick = function(){
+  var blob = new Blob([JSON.stringify(buildBackup())], {type:'application/json'});
+  var fname = 'meitian-backup-' + todayStr().replace(/-/g, '') + '.json';
+  var file = null;
+  try{ file = new File([blob], fname, {type:'application/json'}); }catch(e){}
+  if(file && navigator.canShare && navigator.canShare({files:[file]})){
+    navigator.share({files:[file], title:'每天穿什么备份'}).catch(function(){});
+    return;
+  }
+  var a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = fname;
+  document.body.appendChild(a);
+  a.click();
+  setTimeout(function(){ URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  toast('备份导出了，存好这个文件');
+};
+document.getElementById('btnImport').onclick = function(){
+  document.getElementById('importInput').click();
+};
+document.getElementById('importInput').onchange = function(ev){
+  var file = ev.target.files && ev.target.files[0];
+  ev.target.value = '';
+  if(!file) return;
+  var reader = new FileReader();
+  reader.onload = function(){
+    var obj = null;
+    try{ obj = JSON.parse(reader.result); }catch(e){}
+    if(!obj || !obj.data){
+      toast('这个文件不是「每天穿什么」的备份，没动你的数据');
+      return;
+    }
+    if(!confirm('导入会覆盖现在的名字、衣橱、搭配和日记，确定导入吗？')) return;
+    if(applyBackup(obj)){
+      toast('导入好了，数据都回来了');
+    } else {
+      toast('备份文件格式不对，没动你的数据');
+    }
+  };
+  reader.readAsText(file);
 };
 
 /* ---------- 启动 ---------- */
